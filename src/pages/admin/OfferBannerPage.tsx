@@ -237,9 +237,19 @@ const Preview: React.FC<{ v?: FormValues }> = ({ v }) => {
         <div style={{ fontSize: 17, fontWeight: 600 }}>{v?.count_label}</div>
       </div>
       {(v?.solutions_title || v?.solutions_text) && (
-        <div style={{ margin: '12px 18px 0', padding: 12, borderRadius: 16, border: `1.5px solid ${c.dark}`, background: c.tint }}>
-          <div style={{ fontWeight: 700, fontSize: 15, color: '#1B2430' }}>{v?.solutions_title}</div>
-          <div style={{ fontSize: 12.5, lineHeight: '17px', color: '#3A4656' }}>{v?.solutions_text}</div>
+        <div style={{ margin: '12px 18px 0', padding: 12, borderRadius: 16, border: `1.5px solid ${c.dark}`, background: c.tint, display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontWeight: 700, fontSize: 15, color: '#1B2430' }}>{v?.solutions_title}</div>
+            <div style={{ fontSize: 12.5, lineHeight: '17px', color: '#3A4656' }}>{v?.solutions_text}</div>
+          </div>
+          <div aria-hidden="true" style={{ width: 62, flex: 'none', background: '#fff', border: '1px solid #D5DCE4', borderRadius: 8, padding: 7, display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <div style={{ height: 5, width: '60%', borderRadius: 3, background: c.dark }} />
+            <div style={{ height: 4, borderRadius: 2, background: '#C9D2DC' }} />
+            <div style={{ height: 4, borderRadius: 2, background: '#C9D2DC' }} />
+            <div style={{ height: 4, width: '70%', borderRadius: 2, background: '#C9D2DC' }} />
+            <div style={{ height: 5, width: '45%', borderRadius: 3, background: c.dark, marginTop: 3 }} />
+            <div style={{ height: 4, borderRadius: 2, background: '#C9D2DC' }} />
+          </div>
         </div>
       )}
       <div style={{ padding: '12px 18px 4px', display: 'flex', flexDirection: 'column', gap: 10 }}>
