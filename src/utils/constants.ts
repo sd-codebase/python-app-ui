@@ -17,6 +17,7 @@ export const ROUTES = {
   ADMIN_SETTINGS: '/admin/settings',
   ADMIN_PREDEFINED_TESTS: '/admin/predefined-tests',
   ADMIN_ACTIVITY_LOGS: '/admin/activity-logs',
+  ADMIN_SUPPORT: '/admin/support',
 } as const;
 
 export const PUBLIC_ROUTES = [
