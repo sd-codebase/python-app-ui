@@ -197,7 +197,7 @@ export const AdminOfferBannerPage: React.FC = () => {
           </Col>
 
           <Col xs={24} lg={10}>
-            <Card title="Preview" size="small">
+            <Card title="Preview (light theme; the apps follow the phone's theme)" size="small">
               <Preview v={live} />
             </Card>
           </Col>
@@ -207,35 +207,66 @@ export const AdminOfferBannerPage: React.FC = () => {
   );
 };
 
+const ICON_PATHS: Record<OfferIcon, React.ReactNode> = {
+  file: (<><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h6" /></>),
+  layers: (<><path d="M12 2l10 5-10 5L2 7z" /><path d="M2 17l10 5 10-5M2 12l10 5 10-5" /></>),
+  book: (<><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z" /><path d="M4 19.5V22h16" /></>),
+  calendar: (<><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18M9 15l2 2 4-4" /></>),
+  clock: (<><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></>),
+  check: <path d="M5 12l5 5L20 7" />,
+};
+
+// The apps and the website colour each banner by course; this only picks the same colour for the preview.
+const COURSE_COLORS: { match: RegExp; dark: string; tint: string }[] = [
+  { match: /neet/i, dark: '#2E7D32', tint: '#E8F5E9' },
+  { match: /advanced/i, dark: '#6A1B9A', tint: '#F3E5F5' },
+  { match: /jee/i, dark: '#1565C0', tint: '#E3F2FD' },
+  { match: /mpsc/i, dark: '#BF360C', tint: '#FFF3E0' },
+  { match: /engineering|pcm/i, dark: '#00838F', tint: '#E0F7FA' },
+  { match: /medical|pcb/i, dark: '#AD1457', tint: '#FCE4EC' },
+  { match: /police/i, dark: '#283593', tint: '#E8EAF6' },
+];
+
 const Preview: React.FC<{ v?: FormValues }> = ({ v }) => {
-  const color = '#1565C0';
+  const c = COURSE_COLORS.find((x) => x.match.test(v?.headline ?? '')) ?? COURSE_COLORS[2];
   return (
-    <div style={{ border: '1px solid #D5DCE4', borderRadius: 16, overflow: 'hidden', background: '#fff', maxWidth: 340 }}>
-      <div style={{ background: color, color: '#fff', padding: '16px 18px' }}>
-        <div style={{ fontSize: 12, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.06em' }}>{v?.headline || 'Headline'}</div>
-        <div style={{ fontSize: 32, fontWeight: 800, lineHeight: '38px' }}>{v?.count_text || '0'}</div>
-        <div style={{ fontSize: 15, fontWeight: 600 }}>{v?.count_label}</div>
+    <div style={{ border: '1px solid #D5DCE4', borderRadius: 24, overflow: 'hidden', background: '#fff', maxWidth: 340, boxShadow: '0 8px 24px rgba(0,0,0,.12)' }}>
+      <div style={{ background: c.dark, color: '#fff', padding: '20px 20px 16px' }}>
+        <div style={{ fontSize: 13, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.06em' }}>{v?.headline || 'Headline'}</div>
+        <div style={{ fontSize: 40, fontWeight: 800, lineHeight: '46px', marginTop: 6 }}>{v?.count_text || '0'}</div>
+        <div style={{ fontSize: 17, fontWeight: 600 }}>{v?.count_label}</div>
       </div>
       {(v?.solutions_title || v?.solutions_text) && (
-        <div style={{ margin: 12, padding: 10, borderRadius: 12, border: `1.5px solid ${color}`, background: '#E3F2FD' }}>
-          <div style={{ fontWeight: 700 }}>{v?.solutions_title}</div>
-          <div style={{ fontSize: 12.5 }}>{v?.solutions_text}</div>
+        <div style={{ margin: '12px 18px 0', padding: 12, borderRadius: 16, border: `1.5px solid ${c.dark}`, background: c.tint }}>
+          <div style={{ fontWeight: 700, fontSize: 15, color: '#1B2430' }}>{v?.solutions_title}</div>
+          <div style={{ fontSize: 12.5, lineHeight: '17px', color: '#3A4656' }}>{v?.solutions_text}</div>
         </div>
       )}
-      <div style={{ padding: '4px 14px' }}>
+      <div style={{ padding: '12px 18px 4px', display: 'flex', flexDirection: 'column', gap: 10 }}>
         {(v?.items ?? []).map((i, n) => (
-          <div key={n} style={{ padding: '6px 0' }}>
-            <div style={{ fontWeight: 700, fontSize: 14 }}>{i?.title || 'Title'}</div>
-            {i?.subtitle && <div style={{ fontSize: 12.5, color: '#4A5666' }}>{i.subtitle}</div>}
+          <div key={n} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div style={{ width: 36, height: 36, borderRadius: 12, background: c.tint, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={c.dark} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                {ICON_PATHS[i?.icon ?? 'check']}
+              </svg>
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontWeight: 700, fontSize: 15, lineHeight: '20px', color: '#1B2430' }}>{i?.title || 'Title'}</div>
+              {i?.subtitle && <div style={{ fontSize: 13, lineHeight: '18px', color: '#4A5666' }}>{i.subtitle}</div>}
+            </div>
           </div>
         ))}
       </div>
-      <div style={{ padding: '4px 14px 14px', display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-        {(v?.chips ?? []).map((c, n) => <Tag key={n} color="blue">{c}</Tag>)}
+      <div style={{ padding: '10px 18px 4px', display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+        {(v?.chips ?? []).map((t, n) => (
+          <span key={n} style={{ fontSize: 12.5, fontWeight: 600, color: c.dark, background: c.tint, borderRadius: 14, padding: '5px 10px' }}>{t}</span>
+        ))}
       </div>
-      <div style={{ padding: '0 14px 14px' }}>
-        <Checkbox disabled>Don't show this again</Checkbox>
-        <div style={{ marginTop: 8, height: 40, borderRadius: 20, background: color, color: '#fff', textAlign: 'center', lineHeight: '40px', fontWeight: 700 }}>Continue</div>
+      <div style={{ padding: '8px 18px 18px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 44, fontSize: 15, color: '#1B2430' }}>
+          <span style={{ width: 24, height: 24, borderRadius: 6, border: `2px solid ${c.dark}`, flex: 'none' }} />Don't show this again
+        </div>
+        <div style={{ height: 52, borderRadius: 26, background: c.dark, color: '#fff', textAlign: 'center', lineHeight: '52px', fontWeight: 700, fontSize: 17 }}>Continue</div>
       </div>
     </div>
   );
