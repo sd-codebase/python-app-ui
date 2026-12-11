@@ -15,7 +15,7 @@ const REPLY_MAX = 500;
 
 const STATUS_LABEL: Record<TicketStatus, string> = {
   awaiting_reply: 'Awaiting reply',
-  replied: 'Replied',
+  replied: 'Resolved',
   closed: 'Closed',
 };
 const STATUS_COLOR: Record<TicketStatus, string> = { awaiting_reply: 'orange', replied: 'blue', closed: 'default' };
@@ -71,7 +71,7 @@ export const AdminSupportPage: React.FC = () => {
   const c = counts.data?.data;
   const options = [
     { value: 'awaiting_reply', label: `Awaiting reply${c ? ` (${c.awaiting_reply})` : ''}` },
-    { value: 'replied', label: 'Replied' },
+    { value: 'replied', label: 'Resolved' },
     { value: 'closed', label: 'Closed' },
     { value: 'all', label: 'All' },
   ];
