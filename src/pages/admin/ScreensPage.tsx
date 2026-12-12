@@ -29,6 +29,7 @@ const pretty = (v: unknown) => JSON.stringify(v, null, 2);
 interface FormValues {
   custom: boolean;
   home: string;
+  banners: string;
   app: UiSettings;
 }
 
@@ -50,7 +51,7 @@ export const AdminScreensPage: React.FC = () => {
   useEffect(() => {
     if (!q.data) return;
     const ads = { banner_enabled: true, rewarded_enabled: true, ...q.data.app.ads };
-    form.setFieldsValue({ custom: !!q.data.home, home: pretty(q.data.home ?? BUILT_IN), app: { ...q.data.app, ads } });
+    form.setFieldsValue({ custom: !!q.data.home, home: pretty(q.data.home ?? BUILT_IN), app: { ...q.data.app, ads }, banners: q.data.banners ? pretty(q.data.banners) : '' });
   }, [q.data, form]);
 
   const save = useMutation({
@@ -61,6 +62,14 @@ export const AdminScreensPage: React.FC = () => {
           home = JSON.parse(v.home);
         } catch (e) {
           throw new Error(`The home screen text is not valid JSON: ${(e as Error).message}`);
+        }
+      }
+      let banners: unknown = null;
+      if (v.banners?.trim()) {
+        try {
+          banners = JSON.parse(v.banners);
+        } catch (e) {
+          throw new Error(`The banners text is not valid JSON: ${(e as Error).message}`);
         }
       }
       // empty boxes mean "not set"
@@ -79,6 +88,7 @@ export const AdminScreensPage: React.FC = () => {
           },
         },
         home,
+        banners,
       );
     },
     onSuccess: () => {
@@ -125,6 +135,11 @@ export const AdminScreensPage: React.FC = () => {
               </Card>
             </Col>
           </Row>
+          <Card title="Announcements on other screens" size="small" style={{ marginTop: 16 }}>
+            <Form.Item name="banners" extra='Leave empty for none. Example: {"papers": [{"type": "banner", "text": "New 2026 papers added"}]}. Screens: papers, daily, result.'>
+              <Input.TextArea aria-label="Banners JSON" rows={6} style={{ fontFamily: 'monospace' }} />
+            </Form.Item>
+          </Card>
           <Card title="Ads in the installed apps" size="small" style={{ marginTop: 16 }}>
             <Paragraph type="secondary">Leave a unit ID empty to keep the one built into the app. The website is not affected.</Paragraph>
             <Space size="large">

@@ -16,11 +16,12 @@ export interface AdminUiConfig {
   version: number;
   app: UiSettings;
   home?: unknown;
+  banners?: unknown;
   updated_at?: string;
 }
 
 export const uiConfigService = {
   load: async () => (await apiClient.get<{ data: AdminUiConfig }>('/api/admin/ui-config')).data.data,
-  save: async (app: UiSettings, home: unknown) =>
-    (await apiClient.put<{ data: AdminUiConfig }>('/api/admin/ui-config', { app, home })).data.data,
+  save: async (app: UiSettings, home: unknown, banners: unknown) =>
+    (await apiClient.put<{ data: AdminUiConfig }>('/api/admin/ui-config', { app, home, banners })).data.data,
 };
