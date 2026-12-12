@@ -6,7 +6,12 @@ const PASSWORD = 'local-test-admin';
 async function pickApp(page, name) {
   // the select draws its value over the input, so click the box itself
   await page.locator('.ant-select').filter({ has: page.getByRole('combobox', { name: 'App' }) }).click();
-  await page.locator(`.ant-select-item-option[title="${name}"]`).click();
+  const option = page.locator(`.ant-select-item-option[title="${name}"]`);
+  if (!(await option.isVisible())) { // the list draws only the rows in view
+    await page.locator('.rc-virtual-list-holder').hover();
+    await page.mouse.wheel(0, 1000);
+  }
+  await option.click();
 }
 
 async function login(page) {
