@@ -1,8 +1,11 @@
 import type { User, UserRole } from '@app-types/index';
 
-const TOKEN_KEY = 'access_token';
-const ROLE_KEY = 'user_role';
-const USER_KEY = 'user_data';
+import { currentApp } from './currentApp';
+
+// kept per app, so switching apps does not sign anyone out
+const TOKEN_KEY = `access_token:${currentApp()}`;
+const ROLE_KEY = `user_role:${currentApp()}`;
+const USER_KEY = `user_data:${currentApp()}`;
 
 export const storage = {
   getToken: (): string | null => {

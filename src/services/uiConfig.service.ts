@@ -1,0 +1,20 @@
+import apiClient from '@config/axios';
+
+export interface UiSettings {
+  min_version?: { android?: string; ios?: string };
+  update_message?: string;
+  store_url?: { android?: string; ios?: string };
+}
+
+export interface AdminUiConfig {
+  version: number;
+  app: UiSettings;
+  home?: unknown;
+  updated_at?: string;
+}
+
+export const uiConfigService = {
+  load: async () => (await apiClient.get<{ data: AdminUiConfig }>('/api/admin/ui-config')).data.data,
+  save: async (app: UiSettings, home: unknown) =>
+    (await apiClient.put<{ data: AdminUiConfig }>('/api/admin/ui-config', { app, home })).data.data,
+};

@@ -9,7 +9,7 @@ import {
   ForgotPasswordPage,
   ResetPasswordPage,
 } from '@pages/auth';
-import { AdminDashboardPage, AdminUsersPage, AdminSettingsPage, AdminPredefinedTestsPage, SetTestPage, AdminActivityLogsPage, AdminSupportPage, AdminOfferBannerPage } from '@pages/admin';
+import { AdminDashboardPage, AdminUsersPage, AdminSettingsPage, AdminPredefinedTestsPage, SetTestPage, AdminActivityLogsPage, AdminSupportPage, AdminOfferBannerPage, AdminScreensPage } from '@pages/admin';
 
 export const AppRoutes: React.FC = () => {
   return (
@@ -94,6 +94,14 @@ export const AppRoutes: React.FC = () => {
         element={
           <AdminRoute>
             <AdminOfferBannerPage />
+          </AdminRoute>
+        }
+      />
+      <Route
+        path={ROUTES.ADMIN_SCREENS}
+        element={
+          <AdminRoute>
+            <AdminScreensPage />
           </AdminRoute>
         }
       />

@@ -11,6 +11,7 @@ import { useAuth } from '@hooks/useAuth';
 import { useUIStore } from '@stores/uiStore';
 import { ROUTES } from '@utils/constants';
 import type { MenuProps } from 'antd';
+import { AppSwitcher } from './AppSwitcher';
 
 const { Header: AntHeader } = Layout;
 const { Text } = Typography;
@@ -55,6 +56,8 @@ export const Header: React.FC = () => {
       >
         {sidebarCollapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
       </div>
+
+      <AppSwitcher />
 
       <Dropdown menu={{ items: menuItems }} placement="bottomRight">
         <Space style={{ cursor: 'pointer' }}>
