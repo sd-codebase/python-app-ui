@@ -49,7 +49,8 @@ export const AdminScreensPage: React.FC = () => {
 
   useEffect(() => {
     if (!q.data) return;
-    form.setFieldsValue({ custom: !!q.data.home, home: pretty(q.data.home ?? BUILT_IN), app: q.data.app });
+    const ads = { banner_enabled: true, rewarded_enabled: true, ...q.data.app.ads };
+    form.setFieldsValue({ custom: !!q.data.home, home: pretty(q.data.home ?? BUILT_IN), app: { ...q.data.app, ads } });
   }, [q.data, form]);
 
   const save = useMutation({
@@ -63,13 +64,19 @@ export const AdminScreensPage: React.FC = () => {
         }
       }
       // empty boxes mean "not set"
-      const clean = (o?: { android?: string; ios?: string }) =>
+      const clean = (o?: object) =>
         Object.fromEntries(Object.entries(o ?? {}).filter(([, value]) => value));
       return uiConfigService.save(
         {
           min_version: clean(v.app?.min_version),
           store_url: clean(v.app?.store_url),
           ...(v.app?.update_message ? { update_message: v.app.update_message } : {}),
+          ads: {
+            banner_enabled: v.app?.ads?.banner_enabled ?? true,
+            rewarded_enabled: v.app?.ads?.rewarded_enabled ?? true,
+            android: clean(v.app?.ads?.android),
+            ios: clean(v.app?.ads?.ios),
+          },
         },
         home,
       );
@@ -118,6 +125,24 @@ export const AdminScreensPage: React.FC = () => {
               </Card>
             </Col>
           </Row>
+          <Card title="Ads in the installed apps" size="small" style={{ marginTop: 16 }}>
+            <Paragraph type="secondary">Leave a unit ID empty to keep the one built into the app. The website is not affected.</Paragraph>
+            <Space size="large">
+              <Form.Item name={['app', 'ads', 'banner_enabled']} valuePropName="checked" label="Banner ads"><Switch /></Form.Item>
+              <Form.Item name={['app', 'ads', 'rewarded_enabled']} valuePropName="checked" label="Rewarded ads"><Switch /></Form.Item>
+            </Space>
+            <Row gutter={16}>
+              {(['android', 'ios'] as const).map((os) => (
+                <Col xs={24} lg={12} key={os}>
+                  {(['banner', 'rewarded'] as const).map((kind) => (
+                    <Form.Item key={kind} name={['app', 'ads', os, kind]} label={`${os === 'ios' ? 'iOS' : 'Android'} ${kind} unit ID`}>
+                      <Input placeholder="ca-app-pub-…/…" />
+                    </Form.Item>
+                  ))}
+                </Col>
+              ))}
+            </Row>
+          </Card>
           {error && <Alert type="error" showIcon message={<pre style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{error}</pre>} style={{ margin: '12px 0' }} />}
           <Button type="primary" htmlType="submit" loading={save.isPending} style={{ marginTop: 12 }}>Save</Button>
         </Form>

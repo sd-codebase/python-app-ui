@@ -38,8 +38,8 @@ test('the App screens page saves for that app only', async ({ page }) => {
   await page.getByRole('menuitem', { name: 'App screens' }).click();
   await expect(page.getByText('Version 0')).toBeVisible();
 
-  await page.getByLabel('Android').fill('1.0.0');
-  await page.getByRole('switch').click();
+  await page.getByLabel('Android', { exact: true }).fill('1.0.0');
+  await page.getByRole('switch', { name: 'Use a custom home screen' }).click();
   const editor = page.getByLabel('Home screen JSON');
   await editor.fill('{ "blocks": [ { "type": "hologram" } ] }');
   await page.getByRole('button', { name: 'Save' }).click();
