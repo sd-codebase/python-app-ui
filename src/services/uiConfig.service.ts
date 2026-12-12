@@ -4,6 +4,12 @@ export interface UiSettings {
   min_version?: { android?: string; ios?: string };
   update_message?: string;
   store_url?: { android?: string; ios?: string };
+  ads?: {
+    banner_enabled?: boolean;
+    rewarded_enabled?: boolean;
+    android?: { banner?: string; rewarded?: string };
+    ios?: { banner?: string; rewarded?: string };
+  };
 }
 
 export interface AdminUiConfig {
