@@ -15,7 +15,7 @@ export function socialPosts(): Plugin {
       server.middlewares.use("/post-logo", (req, res, next) => {
         const file = path.join(root, "social/post-logo", path.basename((req.url ?? "").split("?")[0]));
         if (!existsSync(file)) return next();
-        res.setHeader("Content-Type", "image/png");
+        res.setHeader("Content-Type", file.endsWith(".svg") ? "image/svg+xml" : "image/png");
         res.end(readFileSync(file));
       });
 

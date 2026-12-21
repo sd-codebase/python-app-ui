@@ -7,6 +7,7 @@ import type { QdData } from "../qd-columns";
 import QdImage, { qdScreens } from "./qd-image";
 
 const SCALE = 0.28;
+const BUTTON = { borderRadius: 12, padding: "12px 18px", fontSize: 15, fontWeight: 700, border: 0, cursor: "pointer", background: "#161c26", color: "#fff" } as const;
 const LABEL: Record<Screen, string> = { question: "Question", concept: "Concept and given", answer: "Solution and answer", whynot: "Why not the others", app: "App and website" };
 
 const QD_LABEL = { question: "Question", answer: "Answer", more: "Answer, continued", app: "App" };
@@ -43,31 +44,38 @@ function Cards({ app, data, quiz, query, day }: { app: string; data: PostData | 
     : screensOf(data!).map((s) => [s, LABEL[s], <PostImage key={s} app={app} data={data!} screen={s} />]);
   // each image is drawn at its full 1080x1920, whatever size it is shown at
   const all = useRef<HTMLDivElement>(null);
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useState<"" | "images" | "video">("");
   const [saved, setSaved] = useState("");
-  const download = async () => {
-    setSaving(true);
+  const download = async (kind: "images" | "video") => {
+    setSaving(kind);
     setSaved("");
     try {
       const nodes = Array.from(all.current!.querySelectorAll<HTMLElement>("[data-post-ready]"));
       const files: string[] = [];
-      for (const node of nodes) files.push(await toPng(node, { width: 1080, height: 1920, pixelRatio: 1 }));
+      // a video is not swiped, so it leaves that line out
+      const filter = (n: HTMLElement) => !(kind === "video" && n.hasAttribute?.("data-swipe"));
+      for (const node of nodes) files.push(await toPng(node, { width: 1080, height: 1920, pixelRatio: 1, filter }));
       if (files.length !== images.length) throw new Error("The images are still loading. Try again.");
-      const res = await fetch("/social-api/save-images", { method: "POST", headers: { "x-social": "1" }, body: JSON.stringify({ app, day, images: files }) });
+      const res = await fetch(`/social-api/save-${kind}`, { method: "POST", headers: { "x-social": "1" }, body: JSON.stringify({ app, day, images: files }) });
       const value = await res.json();
       if (!res.ok) throw new Error(value.error);
       setSaved(`Saved in ${value.folder}`);
     } catch (e) {
       setSaved(`Not saved: ${(e as Error).message || "a picture could not be drawn"}`);
     } finally {
-      setSaving(false);
+      setSaving("");
     }
   };
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16, alignItems: "flex-start" }}>
-      <button type="button" onClick={download} disabled={saving} style={{ borderRadius: 12, padding: "12px 18px", fontSize: 15, fontWeight: 700, border: 0, cursor: "pointer", background: "#161c26", color: "#fff" }}>
-        {saving ? "Saving…" : `Download ${images.length} images`}
-      </button>
+      <div style={{ display: "flex", gap: 10 }}>
+        <button type="button" onClick={() => download("images")} disabled={!!saving} style={BUTTON}>
+          {saving === "images" ? "Saving…" : `Download ${images.length} images`}
+        </button>
+        <button type="button" onClick={() => download("video")} disabled={!!saving} style={BUTTON}>
+          {saving === "video" ? "Making video…" : "Download video"}
+        </button>
+      </div>
       {saved ? <span role="status" style={{ fontWeight: 700, overflowWrap: "anywhere" }}>{saved}</span> : null}
     <div ref={all} style={{ display: "flex", flexWrap: "wrap", gap: 24 }}>
       {images.map(([key, label, image], i) => (

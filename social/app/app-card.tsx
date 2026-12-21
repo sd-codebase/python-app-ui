@@ -131,7 +131,7 @@ export default function AppCard({ app }: { app: string }) {
             {text.after}
           </div>
           <Stores app={app} color={color} height={112}>
-            <Badge mark={<img src="/favicon.svg" alt="" width={72} height={72} />} small="PRACTISE ON THE" big="Web" width={440} height={112} />
+            <Badge mark={<img src="/post-logo/web.svg" alt="" width={72} height={72} />} small="PRACTISE ON THE" big="Web" width={440} height={112} />
           </Stores>
         </div>
       </div>
