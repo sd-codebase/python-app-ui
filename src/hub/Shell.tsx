@@ -9,11 +9,11 @@ import { Explorer } from './Explorer';
 import { Users } from './Users';
 import { Attempts } from './Attempts';
 import { Activity } from './Activity';
+import { Dpp, Pyq, Settings, Support, Tests } from './Content';
 
 export interface AppInfo { key: string; name: string; render_app: string }
 
-const PAGES = [['all', 'All apps'], ['overview', 'Overview'], ['questions', 'Questions'], ['users', 'Users'], ['attempts', 'Attempts'], ['activity', 'Activity'], ['explorer', 'Data explorer']];
-const LATER = ['PYQ', 'DPP', 'Tests', 'Reports & support', 'App settings'];
+const PAGES = [['all', 'All apps'], ['overview', 'Overview'], ['questions', 'Questions'], ['users', 'Users'], ['attempts', 'Attempts'], ['activity', 'Activity'], ['pyq', 'PYQ'], ['dpp', 'DPP'], ['tests', 'Tests'], ['support', 'Reports & support'], ['settings', 'App settings'], ['explorer', 'Data explorer']];
 
 const readUrl = () => {
   const p = new URLSearchParams(window.location.search);
@@ -46,7 +46,7 @@ export const Shell = () => {
         <Menu
           theme="dark" mode="inline" selectedKeys={[where.page]}
           onClick={({ key }) => go({ page: key })}
-          items={[...PAGES.map(([key, label]) => ({ key, label })), ...LATER.map((label) => ({ key: label, label, disabled: true, title: 'Comes in a later phase' }))]}
+          items={[...PAGES.map(([key, label]) => ({ key, label }))]}
         />
       </Layout.Sider>
       <Layout>
@@ -67,6 +67,11 @@ export const Shell = () => {
           {where.page === 'users' && <Users key={where.app} app={where.app} showPhones={showPhones} />}
           {where.page === 'attempts' && <Attempts key={where.app} app={where.app} showPhones={showPhones} />}
           {where.page === 'activity' && <Activity key={where.app} app={where.app} showPhones={showPhones} />}
+          {where.page === 'pyq' && <Pyq key={where.app} app={where.app} showPhones={showPhones} />}
+          {where.page === 'dpp' && <Dpp key={where.app} app={where.app} showPhones={showPhones} />}
+          {where.page === 'tests' && <Tests key={where.app} app={where.app} showPhones={showPhones} />}
+          {where.page === 'support' && <Support key={where.app} app={where.app} showPhones={showPhones} />}
+          {where.page === 'settings' && <Settings key={where.app} app={where.app} showPhones={showPhones} />}
           {where.page === 'explorer' && <Explorer key={where.app} app={where.app} showPhones={showPhones} />}
         </Layout.Content>
       </Layout>
