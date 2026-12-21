@@ -26,7 +26,7 @@ const HEAD = {
   mr: { question: "आजचा प्रश्न", concept: "संकल्पना", answer: "उत्तर", whynot: "इतर पर्याय का चुकीचे?" },
 };
 
-const VISIBLE_BOTTOM = 748; // points from the top of the phone screen to just above the bottom edge of the picture
+const VISIBLE_BOTTOM = 848; // points from the top of the phone screen to just above the home indicator
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 1.35;
 
@@ -130,10 +130,12 @@ function PhoneImage({ app, data, screen }: { app: string; data: PostData; screen
     <div data-post-ready={fit === "measuring" ? undefined : "1"} data-too-long={fit === "tooLong" ? "1" : undefined} style={{ width: 1080, height: 1920, position: "relative", overflow: "hidden", background: `linear-gradient(160deg, #${course.color}, ${mix(course.color, "000000", 0.55)})`, fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Devanagari', sans-serif", textAlign: "left" }}>
       <style>{"[data-post-box] *{scrollbar-width:none}[data-post-box] *::-webkit-scrollbar{display:none}"}</style>
       <div style={{ height: 120, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontFamily: TITLE_FONT, fontSize: 80, whiteSpace: "nowrap", fontWeight: 800 }}>{title}</div>
-      <div style={{ position: "absolute", left: 45, top: 120, width: 426, height: 898, transform: "scale(2.324)", transformOrigin: "top left", background: "#15161a", borderRadius: 68, padding: 12, boxSizing: "border-box" }}>
+      <div style={{ position: "absolute", left: 125, top: 132, width: 426, height: 898, transform: "scale(1.95)", transformOrigin: "top left", background: "#15161a", borderRadius: 68, padding: 12, boxSizing: "border-box" }}>
         <div style={{ position: "relative", width: 402, height: 874, borderRadius: 56, overflow: "hidden", background: T.bg, color: T.text }}>
           <div style={{ height: 62, boxSizing: "border-box", padding: "19px 0 0 46px", fontSize: 17, lineHeight: "20px", fontWeight: 700 }}>9:41</div>
           <StatusIcons />
+          {/* the home indicator */}
+          <div style={{ position: "absolute", left: 134, bottom: 8, width: 134, height: 5, borderRadius: 3, background: T.text }} />
           <div style={{ position: "absolute", left: 138, top: 13, width: 126, height: 36, borderRadius: 18, background: "#000" }} />
           <div style={{ padding: "4px 14px 0" }}>
             <div style={{ fontSize: 20, lineHeight: "26px", fontWeight: 800 }}>

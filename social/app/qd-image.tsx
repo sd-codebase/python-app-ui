@@ -103,7 +103,7 @@ function body(data: QdData, screen: Exclude<QdScreen, "app">): ReactNode {
   );
 }
 
-const VISIBLE_BOTTOM = 748;
+const VISIBLE_BOTTOM = 848;
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 1.3;
 
@@ -142,13 +142,15 @@ function Phone({ data, screen }: { data: QdData; screen: Exclude<QdScreen, "app"
   return (
     <div data-post-ready={fit === "measuring" ? undefined : "1"} data-too-long={fit === "tooLong" ? "1" : undefined} style={{ width: 1080, height: 1920, position: "relative", overflow: "hidden", background: BACKGROUND, fontFamily: FONT, textAlign: "left" }}>
       <div style={{ height: 120, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontFamily: TITLE_FONT, fontSize: 80, fontWeight: 800, whiteSpace: "nowrap" }}>{title}</div>
-      <div style={{ position: "absolute", left: 45, top: 120, width: 426, height: 898, transform: "scale(2.324)", transformOrigin: "top left", background: "#000", borderRadius: 68, padding: 12, boxSizing: "border-box", boxShadow: "0 0 0 3.5px #c3c6d4, 0 0 0 5px #4a4d5c, 0 14px 44px rgba(0,0,0,0.65)" }}>
+      <div style={{ position: "absolute", left: 125, top: 132, width: 426, height: 898, transform: "scale(1.95)", transformOrigin: "top left", background: "#000", borderRadius: 68, padding: 12, boxSizing: "border-box", boxShadow: "0 0 0 3.5px #c3c6d4, 0 0 0 5px #4a4d5c, 0 14px 44px rgba(0,0,0,0.65)" }}>
         {[[-8, 150, 34], [-8, 212, 64], [-8, 288, 64], [429, 240, 96]].map(([left, top, height]) => (
           <div key={top} style={{ position: "absolute", left, top, width: 5, height, borderRadius: 3, background: "#c3c6d4" }} />
         ))}
         <div style={{ position: "relative", width: 402, height: 874, borderRadius: 56, overflow: "hidden", background: BACKGROUND, color: "#fff" }}>
           <div style={{ height: 62, boxSizing: "border-box", padding: "19px 0 0 46px", fontSize: 17, lineHeight: "20px", fontWeight: 700 }}>9:41</div>
           <StatusIcons />
+          {/* the home indicator */}
+          <div style={{ position: "absolute", left: 134, bottom: 8, width: 134, height: 5, borderRadius: 3, background: "#fff" }} />
           <div style={{ position: "absolute", left: 138, top: 13, width: 126, height: 36, borderRadius: 18, background: "#000" }} />
           <div style={{ padding: "4px 14px 0" }}>
             <div style={{ fontSize: 20, lineHeight: "26px", fontWeight: 800 }}>
