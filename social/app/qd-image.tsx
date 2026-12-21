@@ -184,7 +184,7 @@ function QdApp() {
       <div style={{ fontSize: 112, fontWeight: 900, lineHeight: 1.1, marginTop: 36 }}>1,00,000+</div>
       <div style={{ fontSize: 40, fontWeight: 600 }}>coding questions</div>
       <div style={{ width: 900, marginTop: 30, background: "#fff", color: "#1f2937", borderRadius: 32, padding: "20px 44px", boxSizing: "border-box", textAlign: "left", fontSize: 38, lineHeight: 1.75, fontWeight: 700 }}>
-        {["MCQ tests", "Output prediction", "Interview questions", "JavaScript, Python, Java and more"].map((row) => (
+        {["MCQ tests", "Output prediction", "Interview questions"].map((row) => (
           <div key={row}>
             <span style={{ color: "#4f46e5", marginRight: 22 }}>✓</span>
             {row}
@@ -198,7 +198,7 @@ function QdApp() {
         <Badge mark={<PlayMark />} small="GET IT ON" big="Google Play" width={440} height={112} />
         <Badge mark={<AppleMark />} small="Download on the" big="App Store" width={440} height={112} />
       </div>
-      <div style={{ position: "absolute", bottom: 130, background: "#fff", color: "#2d1b52", borderRadius: 999, padding: "16px 56px", fontSize: 52, lineHeight: "64px", fontWeight: 800 }}>quizzydock.com/get</div>
+      <div style={{ position: "absolute", bottom: 250, background: "#fff", color: "#2d1b52", borderRadius: 999, padding: "16px 56px", fontSize: 52, lineHeight: "64px", fontWeight: 800 }}>quizzydock.com/get</div>
     </div>
   );
 }

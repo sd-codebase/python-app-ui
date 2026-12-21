@@ -61,18 +61,13 @@ function progressBar(app: string, seconds: number): string {
   return `color=c=black:s=${BAR.width}x${BAR.height}:r=30,format=rgba,geq=r='${channel(0)}':g='${channel(1)}':b='${channel(2)}':a='255*${pill("0", String(BAR.width), BAR.height)}'`;
 }
 
-// Every video is 30 seconds: the app screen closes it for 3, the other 27 are shared by the screens before it.
-const APP_SECONDS = 3;
-const CONTENT_SECONDS = 27;
-// the question's share, by the number of screens that follow it; they split what is left equally
-const QUESTION_SECONDS = [27, 15, 13, 12, 11];
+// Each screen stays up for 15 seconds; the app screen that closes the video, for 5. The length follows
+// the number of screens.
+const SCREEN_SECONDS = 15;
+const APP_SECONDS = 5;
 const FADE = 0.4;
 
-export function videoSeconds(screens: number): number[] {
-  const after = screens - 2; // not the question, not the app
-  const question = QUESTION_SECONDS[after] ?? 9;
-  return [question, ...Array.from({ length: after }, () => (CONTENT_SECONDS - question) / after), APP_SECONDS];
-}
+export const videoSeconds = (screens: number): number[] => [...Array<number>(screens - 1).fill(SCREEN_SECONDS), APP_SECONDS];
 
 export async function saveVideo(app: string, day: string, topic: string, images: unknown): Promise<string> {
   const { dir, pictures } = await folderFor(app, day, topic, images);
