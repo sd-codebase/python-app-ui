@@ -10,7 +10,7 @@ export function caption(app: string, data: PostData | null, quiz: QdData | null)
   if (quiz) {
     const type = QD_COLUMNS[app].type;
     if (type === "interview") return `${quiz.subject} interview question of the day.\nHow would you answer this in an interview?`;
-    const ask = type === "output" ? "Guess the output before the answer appears, and comment your answer." : "Guess the answer before the answer appears, and comment your choice.";
+    const ask = type === "output" ? "Guess the output before the answer appears, and comment your answer." : "Make your guess before the answer appears, and comment your choice.";
     return `${quiz.subject} question of the day.\n${ask}`;
   }
   const course = COURSES[app];
