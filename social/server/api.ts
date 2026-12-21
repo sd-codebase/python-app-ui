@@ -4,6 +4,7 @@ import { QD_COLUMNS } from "../qd-columns";
 import { COURSES } from "../social-courses";
 import { approve, approveDays, countWaiting, fillDays, readBatch, replace } from "./post-store";
 import { isQd, qdQuestion } from "./qd";
+import { saveImages } from "./save-images";
 import { getQuestion, weekDays } from "./social";
 
 // in the order the two tables show them
@@ -37,6 +38,7 @@ export async function handle(method: string, path: string, query: URLSearchParam
   if (method === "GET" && path === "question") return question(query.get("app") ?? "", query.get("id") ?? "", query.get("kind") ?? "", query.get("key") ?? "");
   if (method !== "POST") throw new NotFound("Unknown address");
 
+  if (path === "save-images") return { folder: await saveImages(String(body.app), String(body.day), body.images) };
   const week = weekOf(body.week);
   const key = String(body.key ?? "");
   const [day, app] = key.split("|");

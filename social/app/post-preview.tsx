@@ -37,23 +37,28 @@ function Card({ href, label, children }: { href: string; label: string; children
   );
 }
 
-function Cards({ app, data, quiz, query }: { app: string; data: PostData | null; quiz: QdData | null; query: string }) {
+function Cards({ app, data, quiz, query, day }: { app: string; data: PostData | null; quiz: QdData | null; query: string; day: string }) {
   const images: [Screen | keyof typeof QD_LABEL, string, React.ReactNode][] = quiz
     ? qdScreens(quiz).map((s) => [s, QD_LABEL[s], <QdImage key={s} data={quiz} screen={s} />])
     : screensOf(data!).map((s) => [s, LABEL[s], <PostImage key={s} app={app} data={data!} screen={s} />]);
   // each image is drawn at its full 1080x1920, whatever size it is shown at
   const all = useRef<HTMLDivElement>(null);
   const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState("");
   const download = async () => {
     setSaving(true);
+    setSaved("");
     try {
       const nodes = Array.from(all.current!.querySelectorAll<HTMLElement>("[data-post-ready]"));
-      for (const [i, node] of nodes.entries()) {
-        const a = document.createElement("a");
-        a.href = await toPng(node, { width: 1080, height: 1920, pixelRatio: 1 });
-        a.download = `${app}-${i + 1}.png`;
-        a.click();
-      }
+      const files: string[] = [];
+      for (const node of nodes) files.push(await toPng(node, { width: 1080, height: 1920, pixelRatio: 1 }));
+      if (files.length !== images.length) throw new Error("The images are still loading. Try again.");
+      const res = await fetch("/social-api/save-images", { method: "POST", headers: { "x-social": "1" }, body: JSON.stringify({ app, day, images: files }) });
+      const value = await res.json();
+      if (!res.ok) throw new Error(value.error);
+      setSaved(`Saved in ${value.folder}`);
+    } catch (e) {
+      setSaved(`Not saved: ${(e as Error).message || "a picture could not be drawn"}`);
     } finally {
       setSaving(false);
     }
@@ -63,6 +68,7 @@ function Cards({ app, data, quiz, query }: { app: string; data: PostData | null;
       <button type="button" onClick={download} disabled={saving} style={{ borderRadius: 12, padding: "12px 18px", fontSize: 15, fontWeight: 700, border: 0, cursor: "pointer", background: "#161c26", color: "#fff" }}>
         {saving ? "Saving…" : `Download ${images.length} images`}
       </button>
+      {saved ? <span role="status" style={{ fontWeight: 700, overflowWrap: "anywhere" }}>{saved}</span> : null}
     <div ref={all} style={{ display: "flex", flexWrap: "wrap", gap: 24 }}>
       {images.map(([key, label, image], i) => (
         <Card key={key} href={`#/full/${app}/${(quiz ?? data!).id}/${i + 1}${query}`} label={`Image ${i + 1}: ${label}`}>

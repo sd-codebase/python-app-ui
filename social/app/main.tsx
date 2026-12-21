@@ -169,7 +169,7 @@ function One({ app, id, params }: { app: string; id: string; params: URLSearchPa
       ) : null}
       <CopyBox key={`c${id}`} title="Caption (with the photos)" text={caption(app, data, quiz)} />
       <CopyBox key={`m${id}`} title="Comment (after posting)" text={comment(app)} />
-      <PostPreview key={id} app={app} data={data} quiz={quiz} query={kind === "pyq" ? "?kind=pyq" : ""} />
+      <PostPreview key={id} day={key.split("|")[0] || new Date().toLocaleDateString("en-CA")} app={app} data={data} quiz={quiz} query={kind === "pyq" ? "?kind=pyq" : ""} />
     </div>
   );
 }
