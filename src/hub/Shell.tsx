@@ -1,0 +1,69 @@
+import { useEffect, useState } from 'react';
+import { Button, Layout, Menu, Select, Space, Switch, Typography } from 'antd';
+import { useQuery } from '@tanstack/react-query';
+import { api, endSession } from './api';
+import { AllApps } from './AllApps';
+import { Overview } from './Overview';
+import { Questions } from './Questions';
+import { Explorer } from './Explorer';
+
+export interface AppInfo { key: string; name: string; render_app: string }
+
+const PAGES = [['all', 'All apps'], ['overview', 'Overview'], ['questions', 'Questions'], ['explorer', 'Data explorer']];
+const LATER = ['PYQ', 'DPP', 'Tests', 'Attempts', 'Users', 'Activity', 'Reports & support', 'App settings'];
+
+const readUrl = () => {
+  const p = new URLSearchParams(window.location.search);
+  return { app: p.get('app') || 'jeemain', page: p.get('page') || 'overview' };
+};
+
+export const Shell = () => {
+  const [where, setWhere] = useState(readUrl);
+  const [showPhones, setShowPhones] = useState(false);
+  const { data: apps = [] } = useQuery({ queryKey: ['apps'], queryFn: () => api<AppInfo[]>('/apps') });
+
+  useEffect(() => {
+    const back = () => setWhere(readUrl());
+    window.addEventListener('popstate', back);
+    return () => window.removeEventListener('popstate', back);
+  }, []);
+
+  const go = (next: Partial<ReturnType<typeof readUrl>>) => {
+    const value = { ...where, ...next };
+    window.history.pushState(null, '', `?app=${value.app}&page=${value.page}`);
+    setWhere(value);
+  };
+  const current = apps.find((a) => a.key === where.app);
+  const signOut = () => api('/admin-auth/logout', undefined, 'POST').catch(() => {}).finally(endSession);
+
+  return (
+    <Layout style={{ minHeight: '100vh' }}>
+      <Layout.Sider breakpoint="md" collapsedWidth={0} width={200}>
+        <div style={{ color: '#fff', fontSize: 18, fontWeight: 700, padding: 20 }}>Admin</div>
+        <Menu
+          theme="dark" mode="inline" selectedKeys={[where.page]}
+          onClick={({ key }) => go({ page: key })}
+          items={[...PAGES.map(([key, label]) => ({ key, label })), ...LATER.map((label) => ({ key: label, label, disabled: true, title: 'Comes in a later phase' }))]}
+        />
+      </Layout.Sider>
+      <Layout>
+        <Layout.Header style={{ background: '#fff', display: 'flex', gap: 16, alignItems: 'center', padding: '0 24px', borderBottom: '1px solid #e8e8e8' }}>
+          <Typography.Text strong>App</Typography.Text>
+          <Select style={{ minWidth: 220 }} size="large" value={where.app} aria-label="App"
+            options={apps.map((a) => ({ value: a.key, label: a.name }))} onChange={(app) => go({ app })} />
+          <Space style={{ marginLeft: 'auto' }}>
+            <Switch checked={showPhones} onChange={setShowPhones} aria-label="Show phone numbers" />
+            <Typography.Text type="secondary">Show phone numbers</Typography.Text>
+            <Button type="link" onClick={signOut}>Sign out</Button>
+          </Space>
+        </Layout.Header>
+        <Layout.Content style={{ padding: 24 }}>
+          {where.page === 'all' && <AllApps open={(app) => go({ app, page: 'overview' })} />}
+          {where.page === 'overview' && <Overview key={where.app} app={where.app} name={current?.name} showPhones={showPhones} openQuestions={() => go({ page: 'questions' })} />}
+          {where.page === 'questions' && current && <Questions key={where.app} app={current} />}
+          {where.page === 'explorer' && <Explorer key={where.app} app={where.app} showPhones={showPhones} />}
+        </Layout.Content>
+      </Layout>
+    </Layout>
+  );
+};
