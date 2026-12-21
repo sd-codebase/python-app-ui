@@ -4,6 +4,8 @@ import { createRoot } from "react-dom/client";
 import type { Group } from "../post-groups";
 import { QD_COLUMNS, type QdData } from "../qd-columns";
 import { COURSES, type PostData } from "../social-courses";
+import { caption, comment } from "../post-text";
+import CopyBox from "./copy-box";
 import GroupLinks from "./group-links";
 import PostFull from "./post-full";
 import PostPreview from "./post-preview";
@@ -165,6 +167,8 @@ function One({ app, id, params }: { app: string; id: string; params: URLSearchPa
           </div>
         </>
       ) : null}
+      <CopyBox key={`c${id}`} title="Caption (with the photos)" text={caption(app, data, quiz)} />
+      <CopyBox key={`m${id}`} title="Comment (after posting)" text={comment(app)} />
       <PostPreview key={id} app={app} data={data} quiz={quiz} query={kind === "pyq" ? "?kind=pyq" : ""} />
     </div>
   );
