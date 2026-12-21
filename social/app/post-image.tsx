@@ -1,5 +1,6 @@
 
 // One 1080x1920 post image: an iPhone holding one part of the question.
+import StatusIcons from "./status-icons";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { makeTheme, mix } from "@web/app/v2/theme";
 import { parseSolution, type Section } from "@web/app/v2/solution-parse";
@@ -132,6 +133,7 @@ function PhoneImage({ app, data, screen }: { app: string; data: PostData; screen
       <div style={{ position: "absolute", left: 45, top: 120, width: 426, height: 898, transform: "scale(2.324)", transformOrigin: "top left", background: "#15161a", borderRadius: 68, padding: 12, boxSizing: "border-box" }}>
         <div style={{ position: "relative", width: 402, height: 874, borderRadius: 56, overflow: "hidden", background: T.bg, color: T.text }}>
           <div style={{ height: 62, boxSizing: "border-box", padding: "19px 0 0 46px", fontSize: 17, lineHeight: "20px", fontWeight: 700 }}>9:41</div>
+          <StatusIcons />
           <div style={{ position: "absolute", left: 138, top: 13, width: 126, height: 36, borderRadius: 18, background: "#000" }} />
           <div style={{ padding: "4px 14px 0" }}>
             <div style={{ fontSize: 20, lineHeight: "26px", fontWeight: 800 }}>

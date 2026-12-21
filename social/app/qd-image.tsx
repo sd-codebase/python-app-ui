@@ -1,5 +1,6 @@
 
 // One 1080x1920 Quizzy Dock image, in the app's own colours: purple gradient with white cards.
+import StatusIcons from "./status-icons";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { QdData } from "../qd-columns";
 import { AppleMark, Badge, PlayMark } from "./app-card";
@@ -147,6 +148,7 @@ function Phone({ data, screen }: { data: QdData; screen: Exclude<QdScreen, "app"
         ))}
         <div style={{ position: "relative", width: 402, height: 874, borderRadius: 56, overflow: "hidden", background: BACKGROUND, color: "#fff" }}>
           <div style={{ height: 62, boxSizing: "border-box", padding: "19px 0 0 46px", fontSize: 17, lineHeight: "20px", fontWeight: 700 }}>9:41</div>
+          <StatusIcons />
           <div style={{ position: "absolute", left: 138, top: 13, width: 126, height: 36, borderRadius: 18, background: "#000" }} />
           <div style={{ padding: "4px 14px 0" }}>
             <div style={{ fontSize: 20, lineHeight: "26px", fontWeight: 800 }}>
