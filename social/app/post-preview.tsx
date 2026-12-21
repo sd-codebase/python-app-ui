@@ -53,9 +53,7 @@ function Cards({ app, data, quiz, query, day }: { app: string; data: PostData | 
     try {
       const nodes = Array.from(all.current!.querySelectorAll<HTMLElement>("[data-post-ready]"));
       const files: string[] = [];
-      // a video is not swiped, so it leaves that line out
-      const filter = (n: HTMLElement) => !(kind === "video" && n.hasAttribute?.("data-swipe"));
-      for (const node of nodes) files.push(await toPng(node, { width: 1080, height: 1920, pixelRatio: 1, filter }));
+      for (const node of nodes) files.push(await toPng(node, { width: 1080, height: 1920, pixelRatio: 1 }));
       if (files.length !== images.length) throw new Error("The images are still loading. Try again.");
       const res = await fetch(`/social-api/save-${kind}`, { method: "POST", headers: { "x-social": "1" }, body: JSON.stringify({ app, day, topic, images: files }) });
       const value = await res.json();

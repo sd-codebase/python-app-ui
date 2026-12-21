@@ -57,7 +57,6 @@ function body(data: QdData, screen: Exclude<QdScreen, "app">): ReactNode {
               </Card>
             ))
           : null}
-        <div data-swipe style={{ color: "#a5b4fc", textAlign: "center", fontWeight: 700, marginTop: 8 }}>Swipe for the answer</div>
       </>
     );
   const insight = (
