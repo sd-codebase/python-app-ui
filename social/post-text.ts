@@ -10,13 +10,13 @@ export function caption(app: string, data: PostData | null, quiz: QdData | null)
   if (quiz) {
     const type = QD_COLUMNS[app].type;
     if (type === "interview") return `${quiz.subject} interview question of the day.\nHow would you answer this in an interview?`;
-    const ask = type === "output" ? "Guess the output before the answer appears, and comment your answer." : "Make your guess before the answer appears, and comment your choice.";
+    const ask = type === "output" ? "Pause, guess the output and comment your answer." : "Pause, pick your option and comment your answer.";
     return `${quiz.subject} question of the day.\n${ask}`;
   }
   const course = COURSES[app];
   const about = [data!.subject, data!.chapter].filter(Boolean).join(", ");
-  if (course.marathi) return `आजचा प्रश्न: ${about}\nउत्तर दिसण्याआधी तुमचा पर्याय निवडा. a, b, c किंवा d कमेंट करा.`;
-  return `${course.label} question of the day: ${about}.\nPick your option before the answer appears. Comment a, b, c or d.`;
+  if (course.marathi) return `आजचा प्रश्न: ${about}\nPause करा, तुमचा पर्याय निवडा आणि उत्तर कमेंट करा.`;
+  return `${course.label} question of the day: ${about}.\nPause, pick your option and comment your answer.`;
 }
 
 export function comment(app: string): string {
