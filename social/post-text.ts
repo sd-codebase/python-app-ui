@@ -15,8 +15,7 @@ export function caption(app: string, data: PostData | null, quiz: QdData | null)
   }
   const course = COURSES[app];
   const about = [data!.subject, data!.chapter].filter(Boolean).join(", ");
-  // Marathi courses: the second line is added once the owner approves the Marathi wording
-  if (course.marathi) return `आजचा प्रश्न: ${about}`;
+  if (course.marathi) return `आजचा प्रश्न: ${about}\nपुढचा फोटो उघडण्याआधी तुमचा पर्याय निवडा. a, b, c किंवा d कमेंट करा.`;
   return `${course.label} question of the day: ${about}.\nPick your option before you open the next photo. Comment a, b, c or d.`;
 }
 
