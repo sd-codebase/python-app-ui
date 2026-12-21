@@ -249,12 +249,11 @@ export const GROUPS: Record<string, Record<string, Group[]>> = {
     ]
    },
    {
-    "name": "Frontend , JavaScript, React, Angular",
-    "url": "https://www.facebook.com/groups/angularfacts",
+    "name": "React.js Developers",
+    "url": "https://www.facebook.com/groups/ReactJsDevelopersGroup/",
     "topic": "React / Angular / Vue / Node.js",
     "subjects": [
-     "ReactJS",
-     "Angular"
+     "ReactJS"
     ]
    },
    {
