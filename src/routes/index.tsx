@@ -9,7 +9,7 @@ import {
   ForgotPasswordPage,
   ResetPasswordPage,
 } from '@pages/auth';
-import { AdminDashboardPage, AdminUsersPage, AdminSettingsPage, AdminPredefinedTestsPage, SetTestPage, AdminActivityLogsPage, AdminSupportPage, AdminOfferBannerPage } from '@pages/admin';
+import { AdminDashboardPage, AdminUsersPage, AdminSettingsPage, AdminPredefinedTestsPage, SetTestPage, AdminActivityLogsPage, AdminSupportPage, AdminOfferBannerPage, AdminSocialPostsPage } from '@pages/admin';
 
 export const AppRoutes: React.FC = () => {
   return (
@@ -39,6 +39,18 @@ export const AppRoutes: React.FC = () => {
           </PublicRoute>
         }
       />
+
+      {/* Local only: the social post tool, its own page (social.html) inside the dashboard */}
+      {import.meta.env.DEV ? (
+        <Route
+          path={ROUTES.ADMIN_SOCIAL_POSTS}
+          element={
+            <AdminRoute>
+              <AdminSocialPostsPage />
+            </AdminRoute>
+          }
+        />
+      ) : null}
 
       {/* Admin Routes */}
       <Route

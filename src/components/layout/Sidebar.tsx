@@ -8,6 +8,7 @@ import {
   HistoryOutlined,
   CustomerServiceOutlined,
   NotificationOutlined,
+  ShareAltOutlined,
 } from '@ant-design/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useUIStore } from '@stores/uiStore';
@@ -57,6 +58,8 @@ export const Sidebar: React.FC = () => {
       icon: <NotificationOutlined />,
       label: 'Offer banner',
     },
+    // the posting tool runs only on this computer (npm run social); a built dashboard has no entry
+    ...(import.meta.env.DEV ? [{ key: ROUTES.ADMIN_SOCIAL_POSTS, icon: <ShareAltOutlined />, label: 'Social posts' }] : []),
     {
       key: ROUTES.ADMIN_SETTINGS,
       icon: <SettingOutlined />,
