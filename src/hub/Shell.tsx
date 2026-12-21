@@ -6,11 +6,14 @@ import { AllApps } from './AllApps';
 import { Overview } from './Overview';
 import { Questions } from './Questions';
 import { Explorer } from './Explorer';
+import { Users } from './Users';
+import { Attempts } from './Attempts';
+import { Activity } from './Activity';
 
 export interface AppInfo { key: string; name: string; render_app: string }
 
-const PAGES = [['all', 'All apps'], ['overview', 'Overview'], ['questions', 'Questions'], ['explorer', 'Data explorer']];
-const LATER = ['PYQ', 'DPP', 'Tests', 'Attempts', 'Users', 'Activity', 'Reports & support', 'App settings'];
+const PAGES = [['all', 'All apps'], ['overview', 'Overview'], ['questions', 'Questions'], ['users', 'Users'], ['attempts', 'Attempts'], ['activity', 'Activity'], ['explorer', 'Data explorer']];
+const LATER = ['PYQ', 'DPP', 'Tests', 'Reports & support', 'App settings'];
 
 const readUrl = () => {
   const p = new URLSearchParams(window.location.search);
@@ -61,6 +64,9 @@ export const Shell = () => {
           {where.page === 'all' && <AllApps open={(app) => go({ app, page: 'overview' })} />}
           {where.page === 'overview' && <Overview key={where.app} app={where.app} name={current?.name} showPhones={showPhones} openQuestions={() => go({ page: 'questions' })} />}
           {where.page === 'questions' && current && <Questions key={where.app} app={current} />}
+          {where.page === 'users' && <Users key={where.app} app={where.app} showPhones={showPhones} />}
+          {where.page === 'attempts' && <Attempts key={where.app} app={where.app} showPhones={showPhones} />}
+          {where.page === 'activity' && <Activity key={where.app} app={where.app} showPhones={showPhones} />}
           {where.page === 'explorer' && <Explorer key={where.app} app={where.app} showPhones={showPhones} />}
         </Layout.Content>
       </Layout>
