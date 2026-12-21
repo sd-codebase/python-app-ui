@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Button, Card, Col, Drawer, Row, Space, Statistic, Table, Tag, Typography } from 'antd';
+import { Alert, Button, Card, Col, Drawer, Popconfirm, Row, Space, Statistic, Table, Tag, Typography } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './api';
 import type { AppInfo } from './Shell';
@@ -29,9 +29,14 @@ export const Questions = ({ app }: { app: AppInfo }) => {
     queryKey: ['question', app.key, open], enabled: !!open,
     queryFn: () => api<{ question: Record<string, unknown>; reports: unknown[] }>(`/apps/${app.key}/questions/${open}`),
   });
+  const setActive = useMutation({
+    mutationFn: (active: boolean) => api(`/apps/${app.key}/questions/${open}/active?active=${active}`, undefined, 'POST'),
+    onSuccess: () => { detail.refetch(); client.invalidateQueries({ queryKey: ['questions', app.key] }); },
+  });
+  const isActive = detail.data?.question.is_active !== false;
   const snapshot = summary.data?.snapshot;
   const labels = summary.data?.labels ?? {};
-  const error = summary.error || refresh.error || list.error || detail.error;
+  const error = summary.error || refresh.error || list.error || detail.error || setActive.error;
 
   return (
     <>
@@ -88,6 +93,11 @@ export const Questions = ({ app }: { app: AppInfo }) => {
           <>
             <iframe title="Question as the student sees it" style={{ width: '100%', height: 480, border: '1px solid #e8e8e8', borderRadius: 8 }}
               sandbox="allow-scripts allow-same-origin" src={`/entranceexampracticezone/render/test/${open}/light/${app.render_app}/yes`} />
+            {detail.data && (
+              <Popconfirm title={isActive ? 'Take this question out of new tests?' : 'Put this question back into tests?'} onConfirm={() => setActive.mutate(!isActive)}>
+                <Button danger={isActive} loading={setActive.isPending} style={{ marginTop: 12 }}>{isActive ? 'Deactivate question' : 'Activate question'}</Button>
+              </Popconfirm>
+            )}
             <Typography.Title level={5}>Stored fields</Typography.Title>
             <pre style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{JSON.stringify(detail.data?.question, null, 2)}</pre>
             <Typography.Title level={5}>Reports ({detail.data?.reports.length ?? 0})</Typography.Title>

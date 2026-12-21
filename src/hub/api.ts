@@ -1,4 +1,4 @@
-const BASE = import.meta.env.VITE_ADMIN_API_URL || 'http://localhost:8070/api';
+export const API_BASE = import.meta.env.VITE_ADMIN_API_URL || 'http://localhost:8070/api';
 const KEY = 'admin_hub_session';
 
 export interface Session { access_token: string; expires_at: string }
@@ -15,11 +15,11 @@ export const endSession = () => {
   window.dispatchEvent(new Event('admin-signed-out'));
 };
 
-export async function api<T>(path: string, body?: unknown, method?: 'POST'): Promise<T> {
+export async function api<T>(path: string, body?: unknown, method?: 'POST' | 'PATCH'): Promise<T> {
   const session = readSession();
   let response: Response;
   try {
-    response = await fetch(BASE + path, {
+    response = await fetch(API_BASE + path, {
       method: method ?? (body ? 'POST' : 'GET'),
       headers: {
         ...(body ? { 'Content-Type': 'application/json' } : {}),
