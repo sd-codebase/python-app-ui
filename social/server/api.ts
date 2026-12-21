@@ -38,8 +38,8 @@ export async function handle(method: string, path: string, query: URLSearchParam
   if (method === "GET" && path === "question") return question(query.get("app") ?? "", query.get("id") ?? "", query.get("kind") ?? "", query.get("key") ?? "");
   if (method !== "POST") throw new NotFound("Unknown address");
 
-  if (path === "save-images") return { folder: await saveImages(String(body.app), String(body.day), body.images) };
-  if (path === "save-video") return { folder: await saveVideo(String(body.app), String(body.day), body.images) };
+  if (path === "save-images") return { folder: await saveImages(String(body.app), String(body.day), String(body.topic ?? ""), body.images) };
+  if (path === "save-video") return { folder: await saveVideo(String(body.app), String(body.day), String(body.topic ?? ""), body.images) };
   const week = weekOf(body.week);
   const key = String(body.key ?? "");
   const [day, app] = key.split("|");

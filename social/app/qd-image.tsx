@@ -142,7 +142,7 @@ function Phone({ data, screen }: { data: QdData; screen: Exclude<QdScreen, "app"
   return (
     <div data-post-ready={fit === "measuring" ? undefined : "1"} data-too-long={fit === "tooLong" ? "1" : undefined} style={{ width: 1080, height: 1920, position: "relative", overflow: "hidden", background: BACKGROUND, fontFamily: FONT, textAlign: "left" }}>
       <div style={{ height: 120, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontFamily: TITLE_FONT, fontSize: 80, fontWeight: 800, whiteSpace: "nowrap" }}>{title}</div>
-      <div style={{ position: "absolute", left: 125, top: 132, width: 426, height: 898, transform: "scale(1.95)", transformOrigin: "top left", background: "#000", borderRadius: 68, padding: 12, boxSizing: "border-box", boxShadow: "0 0 0 3.5px #c3c6d4, 0 0 0 5px #4a4d5c, 0 14px 44px rgba(0,0,0,0.65)" }}>
+      <div style={{ position: "absolute", left: 135, top: 176, width: 426, height: 898, transform: "scale(1.9)", transformOrigin: "top left", background: "#000", borderRadius: 68, padding: 12, boxSizing: "border-box", boxShadow: "0 0 0 3.5px #c3c6d4, 0 0 0 5px #4a4d5c, 0 14px 44px rgba(0,0,0,0.65)" }}>
         {[[-8, 150, 34], [-8, 212, 64], [-8, 288, 64], [429, 240, 96]].map(([left, top, height]) => (
           <div key={top} style={{ position: "absolute", left, top, width: 5, height, borderRadius: 3, background: "#c3c6d4" }} />
         ))}
@@ -198,7 +198,7 @@ function QdApp() {
         <Badge mark={<PlayMark />} small="GET IT ON" big="Google Play" width={440} height={112} />
         <Badge mark={<AppleMark />} small="Download on the" big="App Store" width={440} height={112} />
       </div>
-      <div style={{ position: "absolute", bottom: 34, background: "#fff", color: "#2d1b52", borderRadius: 999, padding: "10px 40px", fontSize: 34, lineHeight: "44px", fontWeight: 800 }}>quizzydock.com/get</div>
+      <div style={{ position: "absolute", bottom: 130, background: "#fff", color: "#2d1b52", borderRadius: 999, padding: "16px 56px", fontSize: 52, lineHeight: "64px", fontWeight: 800 }}>quizzydock.com/get</div>
     </div>
   );
 }

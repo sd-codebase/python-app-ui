@@ -49,6 +49,7 @@ function Cards({ app, data, quiz, query, day }: { app: string; data: PostData | 
   const download = async (kind: "images" | "video") => {
     setSaving(kind);
     setSaved("");
+    const topic = quiz ? `${quiz.subject} ${quiz.topic}` : `${data!.subject} ${data!.chapter}`;
     try {
       const nodes = Array.from(all.current!.querySelectorAll<HTMLElement>("[data-post-ready]"));
       const files: string[] = [];
@@ -56,7 +57,7 @@ function Cards({ app, data, quiz, query, day }: { app: string; data: PostData | 
       const filter = (n: HTMLElement) => !(kind === "video" && n.hasAttribute?.("data-swipe"));
       for (const node of nodes) files.push(await toPng(node, { width: 1080, height: 1920, pixelRatio: 1, filter }));
       if (files.length !== images.length) throw new Error("The images are still loading. Try again.");
-      const res = await fetch(`/social-api/save-${kind}`, { method: "POST", headers: { "x-social": "1" }, body: JSON.stringify({ app, day, images: files }) });
+      const res = await fetch(`/social-api/save-${kind}`, { method: "POST", headers: { "x-social": "1" }, body: JSON.stringify({ app, day, topic, images: files }) });
       const value = await res.json();
       if (!res.ok) throw new Error(value.error);
       setSaved(`Saved in ${value.folder}`);

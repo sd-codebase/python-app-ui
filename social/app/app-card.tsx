@@ -70,7 +70,7 @@ export function Stores({ app, color, height, children }: { app: string; color: s
         <Badge mark={<AppleMark />} small="Download on the" big="App Store" width={440} height={height} />
       </div>
       {children}
-      <div style={{ position: "absolute", bottom: 34, background: "#fff", color, borderRadius: 999, padding: "10px 40px", fontSize: 34, lineHeight: "44px", fontWeight: 800 }}>entrancemocktest.in/get/{SITE[app]}</div>
+      <div style={{ position: "absolute", bottom: 96, background: "#fff", color, borderRadius: 999, padding: "14px 44px", fontSize: 48, lineHeight: "60px", fontWeight: 800, whiteSpace: "nowrap" }}>entrancemocktest.in/get/{SITE[app]}</div>
     </div>
   );
 }
@@ -98,8 +98,8 @@ export default function AppCard({ app }: { app: string }) {
     <div ref={box} data-post-ready={ready ? "1" : undefined} style={{ position: "relative", width: 1080, height: 1920, overflow: "hidden", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", color: "#fff", background: `linear-gradient(160deg, ${color}, ${mix(course.color, "000000", 0.55)})`, fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Devanagari', sans-serif" }}>
       {/* the same title bar as the other images */}
       <div style={{ flex: "none", height: 168, display: "flex", alignItems: "center", fontFamily: TITLE_FONT, fontSize: 88, fontWeight: 800 }}>{text.head}</div>
-      <img src={`/post-logo/${app}.png`} alt="" width={500} height={500} style={{ flex: "none", marginTop: 8, borderRadius: 114, border: "6px solid rgba(255,255,255,.9)", boxSizing: "border-box", boxShadow: "0 16px 40px rgba(0,0,0,.35)" }} />
-      <div style={{ flex: 1, width: "100%", boxSizing: "border-box", padding: "0 60px 130px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 28 }}>
+      <img src={`/post-logo/${app}.png`} alt="" width={390} height={390} style={{ flex: "none", marginTop: 0, borderRadius: 90, border: "6px solid rgba(255,255,255,.9)", boxSizing: "border-box", boxShadow: "0 16px 40px rgba(0,0,0,.35)" }} />
+      <div style={{ flex: 1, width: "100%", boxSizing: "border-box", padding: "0 60px 214px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 24 }}>
 
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
           {facts.exams ? (
@@ -124,7 +124,7 @@ export default function AppCard({ app }: { app: string }) {
           ))}
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 18, marginTop: 30 }}>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 18, marginTop: 8 }}>
           <div style={{ display: "flex", alignItems: "center", fontSize: 46, fontWeight: 800, whiteSpace: "pre" }}>
             {text.before}
             <span style={{ background: "#ffd54f", color: "#161c26", borderRadius: 16, padding: "0 22px", fontSize: 60, fontWeight: 900 }}>{text.free}</span>
