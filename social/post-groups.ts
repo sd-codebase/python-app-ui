@@ -239,8 +239,8 @@ export const GROUPS: Record<string, Record<string, Group[]>> = {
   ],
   "quizzydock": [
    {
-    "name": "Full Stack Developers - HTML, CSS, Javascript",
-    "url": "https://www.facebook.com/groups/2793916447531585",
+    "name": "HTML CSS AND JAVASCRIPT",
+    "url": "https://www.facebook.com/groups/483125171045728",
     "topic": "HTML / CSS / SASS",
     "subjects": [
      "HTML",
