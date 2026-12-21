@@ -34,6 +34,13 @@ for line in (root.parent.parent / "facebook-pages/FACEBOOK-WEEKLY-SCHEDULE.md").
         if app == "Quizzy Dock":
             group["subjects"] = subjects(name, topic)
         days.setdefault(day, {}).setdefault(apps[app], []).append(group)
+# Owner's rule: a group may repeat in a week, but never on two posting days in a row (Sunday follows Saturday's break).
+week = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
+for before, after in zip(week, week[1:]):
+    used = lambda d: {g["url"] for gs in days.get(d, {}).values() for g in gs}
+    if both := used(before) & used(after):
+        raise SystemExit(f"Same group on {before} and {after}: {', '.join(sorted(both))}")
+
 (root / "post-groups.ts").write_text(
     "// Made by scripts/post-groups.py from the weekly schedule. Do not edit by hand.\n"
     "export interface Group { name: string; url: string; topic: string; subjects?: string[] }\n\n"
