@@ -38,7 +38,7 @@ export async function saveImages(app: string, day: string, topic: string, images
 
 // The video's progress bar: under the title, as wide as the phone, rounded, in the app's own colour
 // inside a light tint of it. It fills while its screen is up; the app screen has none.
-const BAR = { x: 126, y: 134, width: 828, height: 24, inset: 4 };
+const BAR = { x: 137, y: 134, width: 806, height: 24, inset: 4 };
 const QD_BAR = { fill: "6366f1", track: "e0e7ff" };
 
 const rgb = (hex: string) => [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
