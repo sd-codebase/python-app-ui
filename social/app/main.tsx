@@ -154,22 +154,29 @@ function One({ app, id, params }: { app: string; id: string; params: URLSearchPa
       <h1 style={{ margin: 0, fontSize: 24 }}>{title.filter(Boolean).join(" · ")}</h1>
       <Problem text={error} />
       {slot ? (
-        <>
-          <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-            <strong>{key.split("|")[0]}: {slot.status === "approved" ? "Approved" : "To review"}</strong>
-            <button disabled={busy} onClick={approve} style={{ ...button, background: "#1668c4", color: "#fff" }}>Approve</button>
-            <button disabled={busy} onClick={replace} style={{ ...button, background: "#fff", color: "#161c26" }}>Next question</button>
-            <span style={{ color: "#4f566b" }}>{waiting} more in the {quiz ? `Quizzy Dock ${QD_COLUMNS[app].label}` : COURSES[app].label} queue</span>
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            <strong>Post in these groups</strong>
-            <GroupLinks named groups={groups} />
-          </div>
-        </>
+        <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+          <strong>{key.split("|")[0]}: {slot.status === "approved" ? "Approved" : "To review"}</strong>
+          <button disabled={busy} onClick={approve} style={{ ...button, background: "#1668c4", color: "#fff" }}>Approve</button>
+          <button disabled={busy} onClick={replace} style={{ ...button, background: "#fff", color: "#161c26" }}>Next question</button>
+          <span style={{ color: "#4f566b" }}>{waiting} more in the {quiz ? `Quizzy Dock ${QD_COLUMNS[app].label}` : COURSES[app].label} queue</span>
+        </div>
       ) : null}
-      <CopyBox key={`c${id}`} title="Caption (with the photos)" text={caption(app, data, quiz)} />
-      <CopyBox key={`m${id}`} title="Comment (after posting)" text={comment(app)} />
-      <PostPreview key={id} day={key.split("|")[0] || new Date().toLocaleDateString("en-CA")} app={app} data={data} quiz={quiz} query={kind === "pyq" ? "?kind=pyq" : ""} />
+      {/* the images first; what gets pasted sits beside them (below, in a narrow window) */}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 20, alignItems: "flex-start" }}>
+        <div style={{ flex: "1 1 640px", minWidth: 0 }}>
+          <PostPreview key={id} day={key.split("|")[0] || new Date().toLocaleDateString("en-CA")} app={app} data={data} quiz={quiz} query={kind === "pyq" ? "?kind=pyq" : ""} />
+        </div>
+        <aside style={{ flex: "0 1 360px", display: "flex", flexDirection: "column", gap: 14, position: "sticky", top: 16 }}>
+          {slot ? (
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <strong>Post in these groups</strong>
+              <GroupLinks named groups={groups} />
+            </div>
+          ) : null}
+          <CopyBox key={`c${id}`} title="Caption (with the photos)" text={caption(app, data, quiz)} />
+          <CopyBox key={`m${id}`} title="Comment (after posting)" text={comment(app)} />
+        </aside>
+      </div>
     </div>
   );
 }
