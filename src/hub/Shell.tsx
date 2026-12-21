@@ -6,6 +6,8 @@ import { AllApps } from './AllApps';
 import { Overview } from './Overview';
 import { Questions } from './Questions';
 import { Explorer } from './Explorer';
+import { Manage, MANAGE_PAGES, type ManagePage } from './Manage';
+import { Reports } from './Reports';
 import { Users } from './Users';
 import { Attempts } from './Attempts';
 import { Activity } from './Activity';
@@ -46,7 +48,13 @@ export const Shell = () => {
         <Menu
           theme="dark" mode="inline" selectedKeys={[where.page]}
           onClick={({ key }) => go({ page: key })}
-          items={[...PAGES.map(([key, label]) => ({ key, label }))]}
+          items={[
+            ...PAGES.map(([key, label]) => ({ key, label })),
+            { type: 'group' as const, label: 'Make changes', children: [
+              { key: 'reports', label: 'Question reports' },
+              ...Object.entries(MANAGE_PAGES).map(([key, [label]]) => ({ key, label })),
+            ] },
+          ]}
         />
       </Layout.Sider>
       <Layout>
@@ -72,6 +80,8 @@ export const Shell = () => {
           {where.page === 'tests' && <Tests key={where.app} app={where.app} showPhones={showPhones} />}
           {where.page === 'support' && <Support key={where.app} app={where.app} showPhones={showPhones} />}
           {where.page === 'settings' && <Settings key={where.app} app={where.app} showPhones={showPhones} />}
+          {where.page === 'reports' && current && <Reports key={where.app} app={where.app} renderApp={current.render_app} />}
+          {where.page in MANAGE_PAGES && current && <Manage key={where.app + where.page} app={where.app} appName={current.name} page={where.page as ManagePage} />}
           {where.page === 'explorer' && <Explorer key={where.app} app={where.app} showPhones={showPhones} />}
         </Layout.Content>
       </Layout>

@@ -174,6 +174,11 @@ const SectionForm: React.FC<SectionFormProps> = ({ sections, onSectionsChange, s
         ...rest,
         difficulty: { L1: l1, L2: l2, L3: l3 },
       };
+      // A section without a difficulty split picks at random; editing it must not turn it into "only easy"
+      const wasRandom = !!editingSection && !Object.values(editingSection.difficulty ?? {}).some((v) => v > 0);
+      if (wasRandom && !l2 && !l3) {
+        sectionData.difficulty = { L1: 0, L2: 0, L3: 0 };
+      }
       if (showChapterPicker) {
         // Empty selection = whole subject (original behaviour): send null, not [].
         sectionData.chapter_ids = pickedChapters && pickedChapters.length ? pickedChapters : null;
