@@ -22,6 +22,14 @@ export default defineConfig({
   server: {
     port: 3050,
     proxy: {
+      // The admin dashboard shows a question with the live renderer, which refuses to be framed by another site
+      '/api/render': { target: 'https://entrancemocktest.in', changeOrigin: true },
+      '/_next': { target: 'https://entrancemocktest.in', changeOrigin: true },
+      '/entranceexampracticezone': {
+        target: 'https://entrancemocktest.in',
+        changeOrigin: true,
+        configure: (proxy) => proxy.on('proxyRes', (res) => { delete res.headers['x-frame-options']; }),
+      },
       '/api': {
         target: 'http://localhost:8050',
         changeOrigin: true,
