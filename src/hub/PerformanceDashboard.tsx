@@ -26,6 +26,19 @@ const applyAccent = (hex?: string) => {
   ACC = h; ACC2 = mix(h, '#FFFFFF', 0.18); ACC_D = mix(h, '#000000', 0.3); ACC_DD = mix(h, '#000000', 0.6);
 };
 const GREY = '#94A3B8';
+/** Design canvas look (Performance dashboard v2): Plus Jakarta Sans, pale green ground, bordered cards. */
+const FONT = "'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif";
+const GROUND = '#F4F7F4';
+const LINE = '#DDE5DD';
+const LABEL: Record<string, { bg: string; ink: string }> = { Weak: { bg: '#FDECEA', ink: '#B3261E' }, Average: { bg: '#FFF4E0', ink: '#8A5300' }, Strong: { bg: '#E8F5E9', ink: '#1B5E20' } };
+const TIER: Record<string, string> = { often: 'Asked often in past papers', sometimes: 'Asked sometimes', rarely: 'Asked rarely' };
+const useFontLink = () => useEffect(() => {
+  if (typeof document === 'undefined' || document.getElementById('perf-font-jakarta')) return;
+  const l = document.createElement('link');
+  l.id = 'perf-font-jakarta'; l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap';
+  document.head.appendChild(l);
+}, []);
 const SUBJECT_COLOR = (name: string) => (/phys/i.test(name) ? PH : /chem/i.test(name) ? CH : /bio|zoo|bot/i.test(name) ? BI : ACC);
 
 const pct = (n?: number | null) => (n == null ? '-' : `${n}%`);
@@ -51,10 +64,10 @@ const Card = ({ title, sub, span = 1, children }: { title: string; sub?: string;
   return (
   <motion.section
     initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }} transition={{ duration: 0.4 }}
-    style={{ gridColumn: `span ${units}`, background: '#fff', borderRadius: 18, padding: cols === 2 ? 16 : 22, display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0, boxShadow: '0 1px 2px rgba(15,23,42,.04), 0 8px 24px rgba(15,23,42,.06)' }}
+    style={{ gridColumn: `span ${units}`, background: '#fff', borderRadius: 20, padding: cols === 2 ? 16 : 22, display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0, border: `1px solid ${LINE}` }}
   >
     <div>
-      <h3 style={{ margin: 0, fontSize: 16, fontWeight: 650, color: INK, letterSpacing: -0.2 }}>{title}</h3>
+      <h3 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: INK, letterSpacing: -0.3 }}>{title}</h3>
       {sub && <p style={{ margin: '4px 0 0', fontSize: 13, color: MUTE }}>{sub}</p>}
     </div>
     {children}
@@ -71,7 +84,7 @@ const polish = (option: any) => {
   });
   return {
     animationDuration: 1100, animationEasing: 'cubicOut',
-    textStyle: { fontFamily: 'Inter, system-ui, sans-serif', color: MUTE },
+    textStyle: { fontFamily: FONT, color: MUTE },
     tooltip: { backgroundColor: '#fff', borderWidth: 0, textStyle: { color: INK }, extraCssText: 'box-shadow:0 8px 24px rgba(15,23,42,.18);border-radius:10px;padding:10px 14px;' },
     ...option,
     legend: option.legend ? { top: 0, icon: 'circle', itemGap: 18, textStyle: { color: MUTE, fontSize: 13 }, ...option.legend } : undefined,
@@ -85,10 +98,10 @@ const grid = { left: 12, right: 28, top: 52, bottom: 12, containLabel: true };
 const pctAxis = { type: 'value', min: 0, max: 100, splitLine: { lineStyle: { color: '#E2E8F0' } }, axisLabel: { formatter: '{value}%', color: MUTE, fontSize: 12 } };
 
 const Kpi = ({ label, value, unit, suffix, note, spark }: { label: string; value: number | null; unit?: string; suffix?: string; note?: string; spark?: (number | null)[] }) => (
-  <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} style={{ background: '#fff', borderRadius: 16, padding: '18px 20px', borderTop: `4px solid ${ACC}`, boxShadow: '0 1px 2px rgba(15,23,42,.04), 0 8px 24px rgba(15,23,42,.06)' }}>
+  <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} style={{ background: '#fff', borderRadius: 20, padding: '18px 20px', border: `1px solid ${LINE}` }}>
     <div style={{ fontSize: 13, color: MUTE, marginBottom: 4 }}>{label}</div>
     <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
-      <span style={{ fontSize: 32, fontWeight: 750, color: INK, letterSpacing: -1 }}>{value == null ? '-' : <Count value={value} suffix={suffix} />}</span>
+      <span style={{ fontSize: 32, fontWeight: 800, color: INK, letterSpacing: -1 }}>{value == null ? '-' : <Count value={value} suffix={suffix} />}</span>
       {unit && value != null && <span style={{ fontSize: 13, color: MUTE }}>{unit}</span>}
     </div>
     {note && <div style={{ fontSize: 12, color: MUTE }}>{note}</div>}
@@ -173,8 +186,166 @@ const InsightsAndPlan = ({ draft, plan }: { draft?: { summary: string; tips: str
   </div>
 );
 
-export const PerformanceDashboard = ({ numbers, web, draft, accent }: { numbers: any; web: any; draft?: { summary: string; tips: string[] }; accent?: string }) => {
+type Tab = 'plan' | 'map' | 'progress' | 'all';
+// ---- v2 tabs (design: Performance dashboard v2 canvas) ------------------------------------------------------------------
+const TABS: { key: Tab; label: string }[] = [{ key: 'plan', label: 'Plan' }, { key: 'map', label: 'Map' }, { key: 'progress', label: 'Progress' }, { key: 'all', label: 'All charts' }];
+const Tabs = ({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) => (
+  <div role="tablist" style={{ display: 'flex', gap: 6, padding: 5, borderRadius: 999, background: '#E6ECE6', alignSelf: 'flex-start', maxWidth: '100%', overflowX: 'auto' }}>
+    {TABS.map((t) => (
+      <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}
+        style={{ border: 0, cursor: 'pointer', fontFamily: FONT, fontSize: 14, fontWeight: 700, padding: '9px 20px', borderRadius: 999, whiteSpace: 'nowrap', background: tab === t.key ? ACC : 'transparent', color: tab === t.key ? '#fff' : MUTE }}>
+        {t.label}
+      </button>
+    ))}
+  </div>
+);
+const Pill = ({ label, early }: { label?: string | null; early?: boolean }) => {
+  if (!label) return null;
+  const c = early ? { bg: '#EEF1F4', ink: MUTE } : LABEL[label] ?? { bg: '#EEF1F4', ink: MUTE };
+  return <span style={{ display: 'inline-block', padding: '3px 10px', borderRadius: 999, fontSize: 12, fontWeight: 700, background: c.bg, color: c.ink, whiteSpace: 'nowrap' }}>{early ? `Early read: ${label}` : label}</span>;
+};
+const Btn = ({ label, onClick, ghost, light }: { label: string; onClick: () => void; ghost?: boolean; light?: boolean }) => (
+  <button onClick={onClick} style={{ fontFamily: FONT, cursor: 'pointer', fontSize: 15, fontWeight: 800, padding: '12px 22px', borderRadius: 14, border: ghost ? `1.5px solid ${light ? '#fff' : ACC}` : 0, background: ghost ? 'transparent' : light ? '#fff' : ACC, color: ghost ? (light ? '#fff' : ACC) : light ? ACC : '#fff' }}>{label}</button>
+);
+const Box = ({ children, style }: { children: ReactNode; style?: any }) => <div style={{ background: '#fff', borderRadius: 20, border: `1px solid ${LINE}`, padding: 22, ...style }}>{children}</div>;
+const H = ({ title, sub }: { title: string; sub?: string }) => (
+  <div style={{ marginBottom: 12 }}>
+    <div style={{ fontSize: 19, fontWeight: 800, color: INK, letterSpacing: -0.3 }}>{title}</div>
+    {sub && <div style={{ fontSize: 13, color: MUTE, marginTop: 2 }}>{sub}</div>}
+  </div>
+);
+const ChapterLine = ({ c, first }: { c: any; first?: boolean }) => (
+  <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0', borderTop: first ? 0 : `1px solid ${LINE}` }}>
+    <div style={{ flex: 1, minWidth: 0 }}>
+      <div style={{ fontSize: 15, fontWeight: 700, color: INK, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</div>
+      <div style={{ fontSize: 12.5, color: MUTE, marginTop: 2 }}>{c.subject ? `${c.subject} · ` : ''}{c.answered} answers · {Math.round(c.marks_lost)} marks lost{c.tier ? ` · ${TIER[c.tier]}` : ''}</div>
+    </div>
+    <div style={{ fontSize: 16, fontWeight: 800, color: INK }}>{pct(c.accuracy == null ? null : Math.round(c.accuracy))}</div>
+    <div style={{ width: 120, textAlign: 'right' }}><Pill label={c.label} early={c.early_read} /></div>
+  </div>
+);
+
+const PlanTab = ({ v2, plan, draft, cols, actions, kpis }: { v2: any; plan: any[]; draft?: { summary: string; tips: string[] }; cols: number; actions?: DashboardActions; kpis: ReactNode }) => {
+  const fix = v2.next_fix;
+  const next = (v2.chapters ?? []).filter((c: any) => (c.label === 'Weak' || c.label === 'Average') && !c.early_read && c.chapter_id !== fix?.chapter_id).slice(0, 3);
+  const two = cols === 6;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: two ? '1.3fr 1fr' : '1fr', gap: 22 }}>
+        {fix ? (
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} style={{ position: 'relative', overflow: 'hidden', borderRadius: 24, padding: '28px 30px', color: '#fff', background: `linear-gradient(135deg,${ACC_D} 0%,${ACC} 100%)` }}>
+            <div style={{ position: 'absolute', right: -50, top: -50, width: 220, height: 220, borderRadius: '50%', background: 'rgba(255,255,255,.08)' }} />
+            <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: 0.8, textTransform: 'uppercase', opacity: 0.85 }}>Your next fix</div>
+            <div style={{ fontSize: 36, fontWeight: 800, letterSpacing: -0.8, marginTop: 6 }}>{fix.name}</div>
+            <div style={{ fontSize: 15, opacity: 0.92, marginTop: 6, lineHeight: 1.5 }}>{fix.subject} · {Math.round(fix.accuracy ?? 0)}% right over {fix.answered} answers · {Math.round(fix.marks_lost)} marks lost{fix.tier ? ` · ${TIER[fix.tier]}` : ''}</div>
+            {actions?.practice && (
+              <div style={{ display: 'flex', gap: 12, marginTop: 20, flexWrap: 'wrap' }}>
+                <Btn light ghost label="Warm-up · 5 easy" onClick={() => actions.practice!('warmup', fix.chapter_id)} />
+                <Btn light label="Practise · 10" onClick={() => actions.practice!('practice', fix.chapter_id)} />
+              </div>
+            )}
+          </motion.div>
+        ) : (
+          <Box><H title="No weak chapter right now" sub="Keep taking tests. The next fix needs a chapter with 5 or more answers." /></Box>
+        )}
+        <Box style={{ display: 'flex', flexDirection: 'column' }}>
+          <H title="After that" sub="Most marks to win back, weighted by past papers" />
+          {next.length ? next.map((c: any, i: number) => <ChapterLine key={c.chapter_id} c={c} first={i === 0} />) : <Empty />}
+        </Box>
+      </div>
+      {kpis}
+      <div style={{ display: 'grid', gridTemplateColumns: two ? '1.3fr 1fr' : '1fr', gap: 22, alignItems: 'start' }}>
+        <Box><H title="Your improvement plan" sub={draft ? 'With notes written for you' : undefined} /><InsightsAndPlan draft={draft} plan={plan} /></Box>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+          <Box>
+            <H title="Mistake notebook" sub="Retry after 3 days, then 7. Two right in a row and it leaves." />
+            <div style={{ display: 'flex', gap: 24, alignItems: 'baseline' }}>
+              <div><div style={{ fontSize: 34, fontWeight: 800, color: INK }}>{v2.mistakes?.due ?? 0}</div><div style={{ fontSize: 13, color: MUTE }}>ready today</div></div>
+              <div><div style={{ fontSize: 34, fontWeight: 800, color: INK }}>{v2.mistakes?.open ?? 0}</div><div style={{ fontSize: 13, color: MUTE }}>in the notebook</div></div>
+            </div>
+            {(actions?.notebook || actions?.practice) && (
+              <div style={{ display: 'flex', gap: 10, marginTop: 16, flexWrap: 'wrap' }}>
+                {actions.notebook && <Btn ghost label="Open notebook" onClick={actions.notebook} />}
+                {actions.practice && (v2.mistakes?.due ?? 0) > 0 && <Btn label={`Retry ${Math.min(10, v2.mistakes.due)}`} onClick={() => actions.practice!('retry')} />}
+              </div>
+            )}
+          </Box>
+          {(v2.wins ?? []).length > 0 && (
+            <Box style={{ background: '#E8F5E9', borderColor: 'transparent' }}>
+              <H title="Wins" sub="Your later answers beat your earlier ones" />
+              {v2.wins.map((w: any, i: number) => (
+                <div key={w.chapter_id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '10px 0', borderTop: i ? '1px solid #CFE6D1' : 0, fontSize: 15 }}>
+                  <span style={{ fontWeight: 700, color: INK }}>{w.name}</span><span style={{ fontWeight: 800, color: '#1B5E20' }}>{w.before}% → {w.after}%</span>
+                </div>
+              ))}
+            </Box>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const MapTab = ({ v2, cols }: { v2: any; cols: number }) => {
+  const [filter, setFilter] = useState<'all' | 'Weak' | 'Average' | 'Strong'>('all');
+  const rated = (v2.chapters ?? []).filter((c: any) => c.label);
+  const counts = rated.reduce((a: any, c: any) => ({ ...a, [c.label]: (a[c.label] || 0) + 1 }), {});
+  const by: Record<string, any[]> = {};
+  rated.filter((c: any) => filter === 'all' || c.label === filter).forEach((c: any) => { (by[c.subject || 'Other'] ||= []).push(c); });
+  Object.values(by).forEach((l) => l.sort((a, b) => (a.accuracy ?? 0) - (b.accuracy ?? 0)));
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+        {(['all', 'Weak', 'Average', 'Strong'] as const).map((f) => (
+          <button key={f} onClick={() => setFilter(f)} style={{ fontFamily: FONT, cursor: 'pointer', fontSize: 14, fontWeight: 700, padding: '8px 16px', borderRadius: 999, border: `1px solid ${filter === f ? INK : LINE}`, background: filter === f ? INK : '#fff', color: filter === f ? '#fff' : INK }}>
+            {f === 'all' ? 'All' : `${f} ${counts[f] ?? 0}`}
+          </button>
+        ))}
+        <span style={{ fontSize: 13, color: MUTE, marginLeft: 6 }}>Weak under 40%, Average 40 to 70%, Strong over 70%. Needs 5 answers.</span>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cols === 6 ? 3 : cols === 4 ? 2 : 1}, minmax(0,1fr))`, gap: 22, alignItems: 'start' }}>
+        {Object.entries(by).map(([subject, list]) => (
+          <Box key={subject}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+              <span style={{ width: 10, height: 10, borderRadius: 5, background: SUBJECT_COLOR(subject) }} />
+              <span style={{ fontSize: 18, fontWeight: 800, color: INK }}>{subject}</span>
+            </div>
+            {list.map((c, i) => <ChapterLine key={c.chapter_id} c={{ ...c, subject: '' }} first={i === 0} />)}
+          </Box>
+        ))}
+      </div>
+      {Object.keys(by).length === 0 && <Box><Empty /></Box>}
+    </div>
+  );
+};
+
+const ProgressTab = ({ v2, mocks, mockNames, subjectNames, progress, cols }: { v2: any; mocks: any[]; mockNames: string[]; subjectNames: string[]; progress?: any; cols: number }) => (
+  <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap: cols === 2 ? 14 : 22 }}>
+    <Card title="Full mock scores" sub="Percentage of the maximum, oldest to newest" span={2}>
+      <Chart show={mocks.length > 0} option={{ grid, tooltip: { trigger: 'axis' }, xAxis: { type: 'category', data: mockNames }, yAxis: pctAxis, series: [{ type: 'bar', data: mocks.map((m) => m.percentage), itemStyle: { color: ACC }, label: { show: true, position: 'top', formatter: '{c}%', fontWeight: 700, color: INK } }] }} />
+    </Card>
+    <Card title="Which mocks counted" sub="30 minutes and 40% answered; the same mock counts once">
+      {tbl([{ title: 'Mock', dataIndex: 'name' }, { title: 'Minutes', dataIndex: 'minutes' }, { title: 'Counted', render: (_: any, r: any) => (r.counted ? <Tag good>Counted</Tag> : <span style={{ color: MUTE, fontSize: 13 }}>{r.reason}</span>) }], progress?.mocks ?? [], (r: any) => `${r.date}${r.name}`)}
+    </Card>
+    <Card title="Subject accuracy across mocks" sub="One line per subject" span={2}>
+      <Chart show={mocks.length > 1} option={{ grid, tooltip: { trigger: 'axis' }, legend: {}, xAxis: { type: 'category', data: mockNames }, yAxis: pctAxis, series: subjectNames.map((n) => ({ name: n, type: 'line', symbolSize: 9, data: mocks.map((m) => m.subjects.find((x: any) => x.name === n)?.accuracy ?? null), lineStyle: { width: 3, color: SUBJECT_COLOR(n) }, itemStyle: { color: SUBJECT_COLOR(n) } })) }} />
+    </Card>
+    <Card title="Wins" sub="Chapters where later answers beat earlier ones">
+      {tbl([{ title: 'Chapter', dataIndex: 'name' }, { title: 'Change', render: (_: any, r: any) => <Tag good>{r.before}% to {r.after}%</Tag> }], v2.wins ?? [], 'chapter_id', 'No chapter has improved by 15 points yet')}
+    </Card>
+    <Card title="Mastery by chapter" sub="Starting · Getting there · Solid · Mastered" span={3}>
+      {tbl([{ title: 'Chapter', dataIndex: 'name' }, { title: 'Subject', dataIndex: 'subject' }, { title: 'Accuracy', dataIndex: 'accuracy', render: (v: any) => pct(v == null ? null : Math.round(v)) }, { title: 'Answers', dataIndex: 'answered' }, { title: 'Label', render: (_: any, r: any) => <Pill label={r.label} early={r.early_read} /> }, { title: 'Mastery', dataIndex: 'mastery' }], (v2.chapters ?? []).filter((c: any) => c.label).sort((a: any, b: any) => (a.accuracy ?? 0) - (b.accuracy ?? 0)), 'chapter_id')}
+    </Card>
+  </div>
+);
+
+/** Optional actions: the student web app passes them; the admin preview does not, so its buttons stay hidden. */
+export type DashboardActions = { practice?: (kind: 'warmup' | 'practice' | 'retry', chapterId?: string) => void; notebook?: () => void };
+export const PerformanceDashboard = ({ numbers, web, draft, accent, actions }: { numbers: any; web: any; draft?: { summary: string; tips: string[] }; accent?: string; actions?: DashboardActions }) => {
   applyAccent(accent);
+  useFontLink();
+  const v2 = numbers?.v2;
+  const [tab, setTab] = useState<Tab>(v2 ? 'plan' : 'all');
   const o = numbers?.overall ?? {};
   const w = web ?? {};
   const f = w.full ?? {};
@@ -204,9 +375,7 @@ export const PerformanceDashboard = ({ numbers, web, draft, accent }: { numbers:
   }, []);
   const cols = width === 0 ? 6 : width >= 1000 ? 6 : width >= 640 ? 4 : 2;
 
-  return (
-    <ColsCtx.Provider value={cols}>
-    <div ref={rootRef} style={{ fontFamily: 'Inter, system-ui, -apple-system, Segoe UI, sans-serif', display: 'flex', flexDirection: 'column', gap: cols === 2 ? 14 : 22, background: `linear-gradient(180deg,${mix(ACC, '#FFFFFF', 0.82)} 0%,#EEF2F7 260px)`, padding: cols === 2 ? 12 : 24, borderRadius: cols === 2 ? 0 : 20 }}>
+  const kpis = (
       <div key={`k${cols}`} style={{ display: 'grid', gridTemplateColumns: `repeat(${cols === 6 ? 4 : 2}, minmax(0, 1fr))`, gap: cols === 2 ? 10 : 16 }}>
         <Kpi spark={mocks.map((m) => m.score)} label="Latest mock score" value={last?.score ?? null} unit={last ? `/ ${last.max_score}` : ''} note={last && prev ? `${last.score - prev.score >= 0 ? '+' : ''}${last.score - prev.score} vs previous mock` : undefined} />
         <Kpi spark={trend.map((t: any) => t.accuracy)} label="Overall accuracy" value={o.accuracy ?? null} suffix="%" note={`${o.tests ?? 0} tests`} />
@@ -217,6 +386,18 @@ export const PerformanceDashboard = ({ numbers, web, draft, accent }: { numbers:
         <Kpi spark={(f.weekly ?? []).map((x: any) => x.questions)} label="Practice days" value={w.activity?.active_days ?? null} unit="days" />
         <Kpi label="Syllabus covered" value={f.coverage?.percent ?? null} suffix="%" note={f.coverage ? `${f.coverage.chapters_tried} of ${f.coverage.chapters_total} chapters` : undefined} />
       </div>
+  );
+
+  return (
+    <ColsCtx.Provider value={cols}>
+    <div ref={rootRef} style={{ fontFamily: FONT, display: 'flex', flexDirection: 'column', gap: cols === 2 ? 14 : 22, background: GROUND, padding: cols === 2 ? 12 : 24, borderRadius: cols === 2 ? 0 : 20 }}>
+      {v2 && <Tabs tab={tab} setTab={setTab} />}
+      {v2 && v2.basis && <div style={{ fontSize: 13, color: MUTE, marginTop: -6 }}>Based on {v2.basis.mocks} full mocks and {v2.basis.tests} tests.</div>}
+      {tab === 'plan' && v2 && <PlanTab v2={v2} plan={numbers?.plan ?? []} draft={draft} cols={cols} actions={actions} kpis={kpis} />}
+      {tab === 'map' && v2 && <MapTab v2={v2} cols={cols} />}
+      {tab === 'progress' && v2 && <ProgressTab v2={v2} mocks={mocks} mockNames={mockNames} subjectNames={subjectNames} progress={numbers?.progress} cols={cols} />}
+      {tab === 'all' && <>
+      {kpis}
 
       <div key={`g${cols}`} style={{ display: 'grid', gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gridAutoFlow: 'dense', gap: cols === 2 ? 14 : 22 }}>
         <Card title="At a glance" sub="Accuracy per subject, attempt rate and syllabus coverage" span={3}>
@@ -402,6 +583,7 @@ export const PerformanceDashboard = ({ numbers, web, draft, accent }: { numbers:
           {tbl([{ title: 'Date', dataIndex: 'date', render: day }, { title: 'Test', dataIndex: 'name' }, { title: 'Type', dataIndex: 'type' }, { title: 'Accuracy', dataIndex: 'accuracy', render: pct }, { title: 'Attempted', dataIndex: 'attempt_rate', render: pct }, { title: 'Score %', dataIndex: 'percentage', render: pct }], [...(w.test_trend ?? [])].sort((a: any, b: any) => String(b.date).localeCompare(String(a.date))), (r: any) => `${r.date}${r.name}`)}
         </Card>
       </div>
+      </>}
     </div>
     </ColsCtx.Provider>
   );
