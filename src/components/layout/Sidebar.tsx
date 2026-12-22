@@ -8,6 +8,7 @@ import {
   HistoryOutlined,
   CustomerServiceOutlined,
   NotificationOutlined,
+  ControlOutlined,
 } from '@ant-design/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useUIStore } from '@stores/uiStore';
@@ -51,6 +52,11 @@ export const Sidebar: React.FC = () => {
       key: ROUTES.ADMIN_SUPPORT,
       icon: <CustomerServiceOutlined />,
       label: 'Support',
+    },
+    {
+      key: ROUTES.ADMIN_APP_SETTINGS,
+      icon: <ControlOutlined />,
+      label: 'App settings',
     },
     {
       key: ROUTES.ADMIN_OFFER_BANNER,

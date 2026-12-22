@@ -6,3 +6,4 @@ export * from './SetTestPage';
 export * from './ActivityLogsPage';
 export * from './SupportPage';
 export * from './OfferBannerPage';
+export * from './AppSettingsPage';
