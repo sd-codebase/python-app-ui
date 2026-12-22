@@ -68,7 +68,7 @@ const Chart = ({ option, height = 320, show = true }: { option: any; height?: nu
 const grid = { left: 12, right: 28, top: 52, bottom: 12, containLabel: true };
 const pctAxis = { type: 'value', min: 0, max: 100, splitLine: { lineStyle: { color: '#E2E8F0' } }, axisLabel: { formatter: '{value}%', color: MUTE, fontSize: 12 } };
 
-const Kpi = ({ label, value, unit, suffix, note }: { label: string; value: number | null; unit?: string; suffix?: string; note?: string }) => (
+const Kpi = ({ label, value, unit, suffix, note, spark }: { label: string; value: number | null; unit?: string; suffix?: string; note?: string; spark?: (number | null)[] }) => (
   <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} style={{ background: '#fff', borderRadius: 16, padding: '18px 20px', borderTop: `4px solid ${ACC}`, boxShadow: '0 1px 2px rgba(15,23,42,.04), 0 8px 24px rgba(15,23,42,.06)' }}>
     <div style={{ fontSize: 13, color: MUTE, marginBottom: 4 }}>{label}</div>
     <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
@@ -76,6 +76,7 @@ const Kpi = ({ label, value, unit, suffix, note }: { label: string; value: numbe
       {unit && value != null && <span style={{ fontSize: 13, color: MUTE }}>{unit}</span>}
     </div>
     {note && <div style={{ fontSize: 12, color: MUTE }}>{note}</div>}
+    {spark && spark.filter((v) => v != null).length > 1 && <ReactECharts style={{ height: 44, marginTop: 4 }} notMerge option={{ animationDuration: 900, grid: { left: 2, right: 2, top: 6, bottom: 2 }, xAxis: { type: 'category', show: false, boundaryGap: false }, yAxis: { type: 'value', show: false, scale: true }, series: [{ type: 'line', smooth: 0.3, symbol: 'none', data: spark, lineStyle: { width: 2.5, color: ACC }, areaStyle: { color: ACC, opacity: 0.15 } }] }} />}
   </motion.div>
 );
 
@@ -144,6 +145,7 @@ export const PerformanceDashboard = ({ numbers, web, draft }: { numbers: any; we
   const f = w.full ?? {};
   const mocks: any[] = f.mocks ?? [];
   const subs: any[] = w.subjects_detail ?? [];
+  const trend: any[] = w.test_trend ?? [];
   const last = mocks[mocks.length - 1];
   const prev = mocks[mocks.length - 2];
   const mockNames = mocks.map((m, i) => `${m.name || `Mock ${i + 1}`}`);
@@ -157,13 +159,13 @@ export const PerformanceDashboard = ({ numbers, web, draft }: { numbers: any; we
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22, background: 'linear-gradient(180deg,#E9E3FB 0%,#EEF2F7 260px)', padding: 24, borderRadius: 20 }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 16 }}>
-        <Kpi label="Latest mock score" value={last?.score ?? null} unit={last ? `/ ${last.max_score}` : ''} note={last && prev ? `${last.score - prev.score >= 0 ? '+' : ''}${last.score - prev.score} vs previous mock` : undefined} />
-        <Kpi label="Overall accuracy" value={o.accuracy ?? null} suffix="%" note={`${o.tests ?? 0} tests`} />
-        <Kpi label="Questions attempted" value={o.attempt_rate ?? null} suffix="%" />
+        <Kpi spark={mocks.map((m) => m.score)} label="Latest mock score" value={last?.score ?? null} unit={last ? `/ ${last.max_score}` : ''} note={last && prev ? `${last.score - prev.score >= 0 ? '+' : ''}${last.score - prev.score} vs previous mock` : undefined} />
+        <Kpi spark={trend.map((t: any) => t.accuracy)} label="Overall accuracy" value={o.accuracy ?? null} suffix="%" note={`${o.tests ?? 0} tests`} />
+        <Kpi spark={trend.map((t: any) => t.attempt_rate)} label="Questions attempted" value={o.attempt_rate ?? null} suffix="%" />
         <Kpi label="Avg time per question" value={o.avg_seconds_per_question ?? null} unit="s" />
-        <Kpi label="Negative marks lost" value={o.negative_marks_lost ?? null} unit="marks" />
+        <Kpi spark={mocks.map((m) => m.negative_marks)} label="Negative marks lost" value={o.negative_marks_lost ?? null} unit="marks" />
         <Kpi label="Estimated percentile" value={rank?.percentile ?? null} note={rank ? 'from the latest mock' : 'no rank estimate stored'} />
-        <Kpi label="Practice days" value={w.activity?.active_days ?? null} unit="days" />
+        <Kpi spark={(f.weekly ?? []).map((x: any) => x.questions)} label="Practice days" value={w.activity?.active_days ?? null} unit="days" />
         <Kpi label="Syllabus covered" value={f.coverage?.percent ?? null} suffix="%" note={f.coverage ? `${f.coverage.chapters_tried} of ${f.coverage.chapters_total} chapters` : undefined} />
       </div>
 
@@ -266,6 +268,49 @@ export const PerformanceDashboard = ({ numbers, web, draft }: { numbers: any; we
           <Chart show={mocks.some((m) => m.rank)} option={{ grid: { ...grid }, tooltip: {}, xAxis: { type: 'category', data: mockNames }, yAxis: { type: 'value', inverse: true, axisLabel: { formatter: (v: number) => v.toLocaleString('en-IN') } }, series: [{ type: 'line', symbolSize: 10, itemStyle: { color: ACC }, data: mocks.map((m) => m.rank?.predicted_rank ?? null) }, { type: 'line', lineStyle: { type: 'dashed', color: GREY }, symbol: 'none', data: mocks.map((m) => m.rank?.rank_range?.lower ?? null) }, { type: 'line', lineStyle: { type: 'dashed', color: GREY }, symbol: 'none', data: mocks.map((m) => m.rank?.rank_range?.upper ?? null) }] }} />
         </Card>
 
+
+        <Card title="Weekly activity" sub="Bars: questions per week. Line: accuracy" span={2}>
+          <Chart show={(f.weekly ?? []).length > 0} option={{ grid: { ...grid, right: 44 }, tooltip: { trigger: 'axis' }, legend: {}, xAxis: { type: 'category', data: (f.weekly ?? []).map((x: any) => day(x.week_start)) }, yAxis: [{ type: 'value' }, { ...pctAxis, splitLine: { show: false } }], series: [{ name: 'Questions', type: 'bar', data: (f.weekly ?? []).map((x: any) => x.questions), itemStyle: { color: ACC }, label: { show: true, position: 'top' } }, { name: 'Accuracy', type: 'line', yAxisIndex: 1, data: (f.weekly ?? []).map((x: any) => x.accuracy), itemStyle: { color: PH }, lineStyle: { color: PH } }] }} />
+        </Card>
+        <Card title="Questions practised, running total" sub="Adds up week by week">
+          <Chart show={(f.weekly ?? []).length > 1} option={(() => { let t = 0; return { grid, tooltip: { trigger: 'axis' }, xAxis: { type: 'category', boundaryGap: false, data: (f.weekly ?? []).map((x: any) => day(x.week_start)) }, yAxis: { type: 'value' }, series: [{ type: 'line', data: (f.weekly ?? []).map((x: any) => (t += x.questions)), areaStyle: { color: ACC, opacity: 0.3 }, lineStyle: { color: ACC }, itemStyle: { color: ACC } }] }; })()} />
+        </Card>
+        <Card title="Net marks by subject, per mock" sub="Marks earned minus negative marks">
+          <Chart show={mocks.length > 0} option={{ grid, tooltip: { trigger: 'axis' }, legend: {}, xAxis: { type: 'category', data: mockNames }, yAxis: { type: 'value' }, series: subjectNames.map((n) => ({ name: n, type: 'bar', data: mocks.map((m) => m.subjects.find((x: any) => x.name === n)?.net_marks ?? 0), itemStyle: { color: SUBJECT_COLOR(n) }, label: { show: true, position: 'top', fontSize: 11 } })) }} />
+        </Card>
+        <Card title="Marks lost per mock" sub="Skipped, wrong answers and negative marking" span={2}>
+          <Chart show={mocks.length > 0} option={{ grid, tooltip: { trigger: 'axis' }, legend: {}, xAxis: { type: 'category', data: mockNames }, yAxis: { type: 'value' }, series: [['Skipped questions', 'marks_not_earned_skipped', GREY], ['Wrong answers', 'marks_not_earned_wrong', PH], ['Negative marks', 'negative_marks', RED]].map(([n, k, c]) => ({ name: n, type: 'bar', stack: 'lost', data: mocks.map((m) => m[k as string]), itemStyle: { color: c }, label: { show: true, color: '#fff', fontSize: 11 } })) }} />
+        </Card>
+        <Card title="Latest mock by subject" sub="Right, wrong and skipped (100% bars)">
+          <Chart show={!!last} option={{ grid: { ...grid, right: 20 }, tooltip: { trigger: 'axis' }, legend: {}, xAxis: { type: 'value', max: 100, axisLabel: { formatter: '{value}%' } }, yAxis: { type: 'category', data: (last?.subjects ?? []).map((x: any) => x.name) }, series: [['Right', 'right', GRN], ['Wrong', 'wrong', RED], ['Skipped', 'skipped', GREY]].map(([n, k, c]) => ({ name: n, type: 'bar', stack: 'p', data: (last?.subjects ?? []).map((x: any) => { const t = x.right + x.wrong + x.skipped; return t ? Math.round((1000 * x[k as string]) / t) / 10 : 0; }), itemStyle: { color: c }, label: { show: true, color: '#fff', formatter: '{c}%' } })) }} />
+        </Card>
+        <Card title="Mock score against time used" sub="Each dot is a mock. Bigger dot = later">
+          <Chart show={mocks.length > 1} option={{ grid, tooltip: { formatter: (p: any) => `${p.data[2]}<br/>${p.data[0]} min · ${p.data[1]} marks` }, xAxis: { type: 'value', name: 'minutes used', nameLocation: 'middle', nameGap: 28, scale: true }, yAxis: { type: 'value', name: 'score', scale: true }, series: [{ type: 'scatter', symbolSize: (d: any) => 14 + d[3] * 6, data: mocks.map((m, i) => [m.time_minutes, m.score, m.name, i]), itemStyle: { color: ACC } }] }} />
+        </Card>
+        <Card title="Concept movers" sub="Change in accuracy, earlier attempts against recent ones" span={2}>
+          <Chart show={(w.improving_concepts ?? []).length + (w.declining_concepts ?? []).length > 0} option={(() => {
+            const rows = [...(w.improving_concepts ?? []), ...(w.declining_concepts ?? [])].map((c: any) => ({ name: c.name, d: Math.round((c.recent - c.earlier) * 10) / 10 })).sort((a, b) => a.d - b.d);
+            return { grid: { ...grid, right: 40 }, tooltip: {}, xAxis: { type: 'value', axisLabel: { formatter: '{value} pts' } }, yAxis: { type: 'category', data: rows.map((x) => x.name), axisLabel: { width: 200, overflow: 'truncate' } }, series: [{ type: 'bar', data: rows.map((x) => ({ value: x.d, itemStyle: { color: x.d >= 0 ? GRN : RED, borderRadius: x.d >= 0 ? [0, 8, 8, 0] : [8, 0, 0, 8] } })), label: { show: true, position: 'right', formatter: '{c} pts' } }] };
+          })()} />
+        </Card>
+        <Card title="Weakest chapters" sub="Accuracy, lowest first (5 or more answers)">
+          <Chart height={Math.max(300, Math.min(8, (f.chapters_all ?? []).length) * 44 + 40)} show={(f.chapters_all ?? []).length > 0} option={(() => {
+            const rows = [...(f.chapters_all ?? [])].filter((c: any) => c.accuracy != null).sort((a: any, b: any) => a.accuracy - b.accuracy).slice(0, 8).reverse();
+            return { grid: { ...grid, right: 50 }, tooltip: {}, xAxis: pctAxis, yAxis: { type: 'category', data: rows.map((c: any) => c.chapter), axisLabel: { width: 150, overflow: 'truncate' } }, series: [{ type: 'bar', data: rows.map((c: any) => ({ value: c.accuracy, itemStyle: { color: SUBJECT_COLOR(c.subject), borderRadius: [0, 8, 8, 0] } })), label: { show: true, position: 'right', formatter: '{c}%' } }] };
+          })()} />
+        </Card>
+        <Card title="Quick guesses and skipped-after-look" sub="Wrong in under 15 s, and left blank after 45 s or more" span={2}>
+          <Chart show={(f.guessing_by_subject ?? []).length > 0} option={{ grid, tooltip: { trigger: 'axis' }, legend: {}, xAxis: { type: 'category', data: (f.guessing_by_subject ?? []).map((g: any) => g.subject) }, yAxis: { type: 'value' }, series: [{ name: 'Wrong in under 15 s', type: 'bar', data: (f.guessing_by_subject ?? []).map((g: any) => g.quick_wrong), itemStyle: { color: RED }, label: { show: true, position: 'top' } }, { name: 'Skipped after 45 s+', type: 'bar', data: (f.guessing_by_subject ?? []).map((g: any) => (f.skipped_after_look ?? []).find((k: any) => k.subject === g.subject)?.count ?? 0), itemStyle: { color: PH }, label: { show: true, position: 'top' } }] }} />
+        </Card>
+        <Card title="Practice by weekday" sub="Questions on the days you practise (rose chart)">
+          <Chart show={(f.weekday ?? []).some((d: any) => d.average_questions)} option={{ tooltip: {}, series: [{ type: 'pie', roseType: 'radius', radius: ['18%', '72%'], itemStyle: { borderRadius: 6, borderColor: '#fff', borderWidth: 2 }, label: { formatter: '{b}', color: INK }, data: (f.weekday ?? []).filter((d: any) => d.average_questions).map((d: any, i: number) => ({ name: d.day, value: d.average_questions, itemStyle: { color: [ACC, CH, BI, PH, RED, '#0891B2', '#475569'][i % 7] } })) }] }} />
+        </Card>
+        <Card title="What you practise" sub="Tests taken by type">
+          <Chart show={Object.keys(w.activity?.by_type ?? {}).length > 0} option={{ tooltip: { trigger: 'item' }, legend: { top: 0 }, series: [{ type: 'pie', radius: ['45%', '70%'], center: ['50%', '56%'], itemStyle: { borderColor: '#fff', borderWidth: 3, borderRadius: 8 }, label: { show: true, formatter: '{c}', color: INK }, data: Object.entries(w.activity?.by_type ?? {}).map(([k, v], i) => ({ name: k, value: v, itemStyle: { color: [ACC, CH, BI, PH, RED][i % 5] } })) }] }} />
+        </Card>
+        <Card title="Every test, over time" sub="Score of each test taken. Big dots are full mocks" span={2}>
+          <Chart show={trend.length > 1} option={{ grid: { ...grid, right: 30 }, tooltip: { formatter: (p: any) => `${p.data[2]}<br/>${p.data[1]}%` }, xAxis: { type: 'time' }, yAxis: pctAxis, series: [{ type: 'scatter', symbolSize: (d: any) => (d[3] === 'course' ? 18 : 10), data: trend.map((t: any) => [t.date, t.percentage, t.name, t.type]), itemStyle: { color: (p: any) => (p.data[3] === 'course' ? ACC : p.data[3] === 'chapter' ? BI : PH), opacity: 0.85 } }] }} />
+        </Card>
         <Card title="AI insights and improvement plan" sub="Written from this student's numbers" span={3}>
           <InsightsAndPlan draft={draft} plan={numbers?.plan ?? []} />
         </Card>
