@@ -11,8 +11,8 @@ interface Summary { last_30_days: Record<string, Totals>; all_time: Record<strin
 interface Pack { id: string; price: number; credits: { ios: number; android: number; web: number } }
 interface Wallet { balance: number | null; ledger: Row[]; purchases: Row[]; events: Row[] }
 
-const PROVIDERS: Record<string, string> = { google: 'Google Play', apple: 'App Store', razorpay: 'Web (Razorpay)' };
-const STAGES = ['request_received', 'store_verified', 'recorded', 'repeat_request', 'granted', 'consumed', 'consume_failed', 'refused', 'error', 'order_created', 'webhook_captured', 'webhook_bad_signature', 'webhook_other_event', 'webhook_ignored'];
+const PROVIDERS: Record<string, string> = { google: 'Google Play', apple: 'App Store', phonepe: 'Web (PhonePe)', razorpay: 'Web (Razorpay)' };
+const STAGES = ['request_received', 'store_verified', 'recorded', 'repeat_request', 'granted', 'consumed', 'consume_failed', 'refused', 'error', 'order_created', 'status_checked', 'webhook_received', 'webhook_bad_signature', 'webhook_other_event', 'webhook_ignored'];
 const BAD = new Set(['refused', 'error', 'consume_failed', 'webhook_bad_signature', 'webhook_ignored']);
 const money = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 const provider = (v: string) => PROVIDERS[v] || v;
@@ -153,6 +153,29 @@ const Log = ({ app, showPhones }: { app: string; showPhones: boolean }) => {
   );
 };
 
+/** Switch each web payment gateway on or off. Both on: the student chooses at checkout. One on: the app uses it. */
+const Gateways = ({ app }: { app: string }) => {
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ['gateways', app], queryFn: () => api<{ phonepe: boolean; razorpay: boolean }>(`/apps/${app}/payments/gateways`) });
+  const save = useMutation({
+    mutationFn: (v: { phonepe: boolean; razorpay: boolean }) => api(`/apps/${app}/payments/gateways`, v, 'PUT'),
+    onSuccess: () => { message.success('Saved. The web app uses it straight away.'); qc.invalidateQueries({ queryKey: ['gateways', app] }); }, onError: (e: Error) => message.error(e.message),
+  });
+  const g = q.data;
+  const set = (k: 'phonepe' | 'razorpay', v: boolean) => g && save.mutate({ ...g, [k]: v });
+  return (
+    <Card title="Web payment gateways" style={{ marginBottom: 16 }}>
+      <Failed error={q.error as Error | null} />
+      <Space size={32} wrap>
+        <span><Switch checked={g?.phonepe ?? false} loading={save.isPending || q.isLoading} onChange={(v) => set('phonepe', v)} /> &nbsp;PhonePe</span>
+        <span><Switch checked={g?.razorpay ?? false} loading={save.isPending || q.isLoading} onChange={(v) => set('razorpay', v)} /> &nbsp;Razorpay</span>
+      </Space>
+      <Alert style={{ marginTop: 12 }} type="info" showIcon
+        message={g && g.phonepe && g.razorpay ? 'Both are on: students choose PhonePe or Razorpay when they pay on the web.' : g && (g.phonepe || g.razorpay) ? `Only ${g.phonepe ? 'PhonePe' : 'Razorpay'} is on: web payments go straight to it.` : 'Both are off: students cannot buy credits on the web.'} />
+    </Card>
+  );
+};
+
 const Packs = ({ app }: { app: string }) => {
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['packs', app], queryFn: () => api<{ packs: Pack[]; is_default: boolean }>(`/apps/${app}/payments/packs`) });
@@ -166,6 +189,7 @@ const Packs = ({ app }: { app: string }) => {
   const num = (v: number | null) => v ?? 0;
   return (
     <>
+      <Gateways app={app} />
       <Failed error={q.error as Error | null} />
       {q.data?.is_default && <Alert type="info" showIcon style={{ marginBottom: 16 }} message="These are the standard packs. Save to make them this app's own." />}
       <Table<Pack> rowKey="id" size="small" pagination={false} dataSource={packs} scroll={{ x: true }} columns={[
@@ -190,7 +214,7 @@ export const Payments = ({ app, showPhones }: { app: string; showPhones: boolean
         { key: 'o', label: 'Overview', children: <Overview app={app} /> },
         { key: 'p', label: 'Purchases', children: <Purchases app={app} showPhones={showPhones} openUser={setUser} /> },
         { key: 'l', label: 'Payment log', children: <Log app={app} showPhones={showPhones} /> },
-        { key: 'k', label: 'Packs and prices', children: <Packs app={app} /> },
+        { key: 'k', label: 'Packs, prices and gateways', children: <Packs app={app} /> },
       ]} />
       <Drawer open={!!user} onClose={() => setUser(null)} width={900} title="Credits" destroyOnClose>
         {user && <WalletPanel app={app} userId={user} showPhones={showPhones} />}
