@@ -1,10 +1,11 @@
-/* The heavy performance dashboard. Every number comes from the student's own attempts (computed by the admin service);
+/* SHARED FILE: this exact file is also used by the student web app (mobile repo: src/components/performance/PerformanceDashboard.web.tsx).
+   Edit it here, copy it there unchanged (mobile/scripts/sync-dashboard.sh does it), and keep it free of admin-only libraries (no antd).
+   The heavy performance dashboard. Every number comes from the student's own attempts (computed by the admin service);
    a chart with no data shows "Not enough data yet" instead of a made-up shape. */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, type ReactNode } from 'react';
 import ReactECharts from 'echarts-for-react';
 import { animate, motion, useMotionValue, useTransform } from 'framer-motion';
-import { Table, Tag } from 'antd';
 
 const INK = '#0F172A';
 const MUTE = '#64748B';
@@ -88,8 +89,26 @@ const Kpi = ({ label, value, unit, suffix, note, spark }: { label: string; value
   </motion.div>
 );
 
+const Tag = ({ good, children }: { good?: boolean; children: ReactNode }) => (
+  <span style={{ display: 'inline-block', padding: '2px 10px', borderRadius: 999, fontSize: 12, fontWeight: 700, color: '#fff', background: good ? GRN : RED }}>{children}</span>
+);
+
 const tbl = (columns: any[], rows: any[], key: string | ((r: any) => string) = (r: any) => JSON.stringify(r), empty = 'Not enough data yet') => (
-  <Table size="small" pagination={false} rowKey={key as any} dataSource={rows} columns={columns} scroll={{ x: true }} locale={{ emptyText: empty }} />
+  <div style={{ overflowX: 'auto' }}>
+    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
+      <thead>
+        <tr>{columns.map((c: any, i: number) => <th key={i} style={{ textAlign: 'left', padding: '10px 12px', background: '#F1F5F9', color: INK, fontWeight: 650, whiteSpace: 'nowrap' }}>{c.title}</th>)}</tr>
+      </thead>
+      <tbody>
+        {rows.length === 0 && <tr><td colSpan={columns.length} style={{ padding: '24px 12px', textAlign: 'center', color: MUTE }}>{empty}</td></tr>}
+        {rows.map((r: any, ri: number) => (
+          <tr key={typeof key === 'function' ? key(r) + ri : String(r[key]) + ri} style={{ background: ri % 2 ? '#F8FAFC' : '#fff' }}>
+            {columns.map((c: any, ci: number) => <td key={ci} style={{ padding: '10px 12px', color: INK, borderBottom: '1px solid #E2E8F0' }}>{c.render ? c.render(r[c.dataIndex], r) : r[c.dataIndex]}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
 );
 
 
@@ -324,10 +343,10 @@ export const PerformanceDashboard = ({ numbers, web, draft, accent }: { numbers:
           <InsightsAndPlan draft={draft} plan={numbers?.plan ?? []} />
         </Card>
         <Card title="Concepts getting better" sub="First half against second half of attempts">
-          {tbl([{ title: 'Concept', dataIndex: 'name' }, { title: 'Subject', dataIndex: 'subject' }, { title: 'Change', render: (_: any, r: any) => <Tag color="green">{r.earlier}% to {r.recent}%</Tag> }], [...(w.improving_concepts ?? [])].sort((a: any, b: any) => (b.recent - b.earlier) - (a.recent - a.earlier)))}
+          {tbl([{ title: 'Concept', dataIndex: 'name' }, { title: 'Subject', dataIndex: 'subject' }, { title: 'Change', render: (_: any, r: any) => <Tag good>{r.earlier}% to {r.recent}%</Tag> }], [...(w.improving_concepts ?? [])].sort((a: any, b: any) => (b.recent - b.earlier) - (a.recent - a.earlier)))}
         </Card>
         <Card title="Concepts slipping" sub="Revise these first">
-          {tbl([{ title: 'Concept', dataIndex: 'name' }, { title: 'Subject', dataIndex: 'subject' }, { title: 'Change', render: (_: any, r: any) => <Tag color="red">{r.earlier}% to {r.recent}%</Tag> }], [...(w.declining_concepts ?? [])].sort((a: any, b: any) => (b.earlier - b.recent) - (a.earlier - a.recent)), (r: any) => r.name, 'No concept has dropped by 15 points or more (needs 6+ answers on a concept)')}
+          {tbl([{ title: 'Concept', dataIndex: 'name' }, { title: 'Subject', dataIndex: 'subject' }, { title: 'Change', render: (_: any, r: any) => <Tag>{r.earlier}% to {r.recent}%</Tag> }], [...(w.declining_concepts ?? [])].sort((a: any, b: any) => (b.earlier - b.recent) - (a.earlier - a.recent)), (r: any) => r.name, 'No concept has dropped by 15 points or more (needs 6+ answers on a concept)')}
         </Card>
 
         <Card title="Subject summary" sub="All tests">
