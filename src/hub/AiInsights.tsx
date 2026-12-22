@@ -20,6 +20,9 @@ const STATUS: Record<Status, { color: string; label: string }> = {
   published: { color: 'green', label: 'Published' },
 };
 
+// Each app's primary colour (same as in the mobile app), used as the dashboard accent.
+const APP_COLOUR: Record<string, string> = { jeemain: '#1976D2', neet: '#388E3C', jeeadvanced: '#7B1FA2', mpsc: '#E65100', mhtcetmedical: '#AD1457', mhtcetengineering: '#00838F', policebharti: '#7A5C2E' };
+
 export const AiInsights = ({ app, showPhones }: { app: string; showPhones: boolean }) => {
   const qc = useQueryClient();
   const [language, setLanguage] = useState('English');
@@ -112,7 +115,7 @@ export const AiInsights = ({ app, showPhones }: { app: string; showPhones: boole
             </Popconfirm>
           </Space>
         ) : null}>
-        {preview.isLoading ? <Spin /> : p ? <PerformanceDashboard numbers={p.numbers} web={p.web} draft={p.draft} /> : <Alert type="error" message={preview.error?.message || 'Could not load the preview'} />}
+        {preview.isLoading ? <Spin /> : p ? <PerformanceDashboard numbers={p.numbers} web={p.web} draft={p.draft} accent={APP_COLOUR[app]} /> : <Alert type="error" message={preview.error?.message || 'Could not load the preview'} />}
       </Drawer>
     </>
   );

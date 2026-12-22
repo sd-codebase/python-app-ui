@@ -10,7 +10,6 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@amcharts/amcharts5": "^5.25.4",
     "@ant-design/icons": "^5.5.2",
     "@refinedev/antd": "^5.43.0",
     "@refinedev/core": "^4.56.0",
