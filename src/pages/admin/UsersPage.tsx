@@ -24,6 +24,7 @@ import {
 } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import { AppLayout } from '@components/layout';
+import { UserCreditsDrawer } from '@components/admin/UserCreditsDrawer';
 import { useUsers } from '@hooks/useUser';
 import { formatDateTime } from '@utils/helpers';
 import type { User, UserRole, UserFilters } from '@app-types/index';
@@ -32,6 +33,7 @@ const { Title, Text } = Typography;
 
 export const AdminUsersPage: React.FC = () => {
   const [filters, setFilters] = useState<UserFilters>({});
+  const [creditsFor, setCreditsFor] = useState<{ id: string; full_name: string } | null>(null);
 
   const {
     users,
@@ -116,9 +118,11 @@ export const AdminUsersPage: React.FC = () => {
     {
       title: 'Actions',
       key: 'actions',
-      width: 100,
+      width: 180,
       render: (_, record) => (
-        !record.is_active ? (
+        <Space>
+          <Button size="small" onClick={() => setCreditsFor({ id: record.id, full_name: record.full_name })}>Credits</Button>
+          {!record.is_active ? (
           <Popconfirm
             title="Delete user?"
             description="This action cannot be undone."
@@ -135,9 +139,8 @@ export const AdminUsersPage: React.FC = () => {
               Delete
             </Button>
           </Popconfirm>
-        ) : (
-          <Text type="secondary">-</Text>
-        )
+          ) : null}
+        </Space>
       ),
     },
   ];
@@ -213,6 +216,8 @@ export const AdminUsersPage: React.FC = () => {
           </Col>
         </Row>
       </Card>
+
+      <UserCreditsDrawer user={creditsFor} onClose={() => setCreditsFor(null)} />
 
       <Table
         columns={columns}
