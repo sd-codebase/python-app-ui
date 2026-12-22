@@ -21,6 +21,7 @@ export const ROUTES = {
   ADMIN_OFFER_BANNER: '/admin/offer-banner',
   ADMIN_APP_SETTINGS: '/admin/app-settings',
   ADMIN_APP_UPDATES: '/admin/app-updates',
+  ADMIN_AI_INSIGHTS: '/admin/ai-insights',
 } as const;
 
 export const PUBLIC_ROUTES = [

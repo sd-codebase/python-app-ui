@@ -9,6 +9,7 @@ import {
   CustomerServiceOutlined,
   NotificationOutlined,
   ControlOutlined,
+  RobotOutlined,
   CloudDownloadOutlined,
 } from '@ant-design/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -58,6 +59,11 @@ export const Sidebar: React.FC = () => {
       key: ROUTES.ADMIN_APP_UPDATES,
       icon: <CloudDownloadOutlined />,
       label: 'App updates',
+    },
+    {
+      key: ROUTES.ADMIN_AI_INSIGHTS,
+      icon: <RobotOutlined />,
+      label: 'AI insights',
     },
     {
       key: ROUTES.ADMIN_APP_SETTINGS,
