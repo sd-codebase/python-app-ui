@@ -24,9 +24,7 @@ const KNOWN: Record<string, string> = {
   exam_year: 'Number: exam year shown in the app',
   offer_banner_enabled: 'On/off: sign-in offer banner',
   max_unfinished_tests: 'Number: unfinished tests allowed (default 5)',
-  hide_ready_made_tests: 'On/off: ON hides the Ready-made tab in the app (rollback = turn OFF)',
-  hide_inactive_curriculum: 'On/off: ON hides inactive subjects and chapters from students (admin still sees all)',
-  use_test_pool: 'On/off: ON serves ready-made tests from the pool (chapter, subject, full mock) instead of picking questions on the spot',
+  hide_ready_made_tests: 'On/off: only for older app builds (newer builds have no Ready-made tab). ON hides the tab there',
   dpt_reattempt: 'On/off: ON lets users try a submitted Daily Practice set again the same day (until 11:59 pm India time)',
   hide_test_delete: 'On/off: ON removes the delete option for tests in the app',
   credits: 'On/off: turn the credits system on (charges, balance on Home). Use targeting to pilot it',
@@ -34,6 +32,12 @@ const KNOWN: Record<string, string> = {
   credit_ad_reward: 'Number: credits for watching one ad (default 5). 0 hides the Get free credits card',
   credit_ad_daily_cap: 'Number: ads that count per user per day (default 20, 0 = no limit)',
   credit_admin_max_adjust: 'Number: largest manual credit adjustment allowed (default 5000)',
+  review_gate: 'On/off: ON (with credits on) hides correct answers and solutions until the review is paid. Older builds without the pay step are not affected unless you set a minimum version',
+  ad_reward_ssv: 'On/off: ON pays an ad reward only after Google confirms the ad was watched (server-side verification)',
+  credit_ad_device_daily_cap: 'Number: ads that count per device per day (0 = same as the per-user cap). Stops one phone farming many accounts',
+  unfinished_expire_days: 'Number: unfinished generated tests older than this many days stop counting toward the limit (0 = never)',
+  performance_dashboard: 'On/off: turn on the Performance dashboard (Beta) in the app',
+  performance_unlock_mocks: 'Number: full mock tests a student must finish before the dashboard shows results (default 3)',
   credit_costs: 'JSON: {"chapter":{"generate":3,"review":2},"subject":{"generate":7,"review":3},"mock":{"generate":15,"review":10},"pyq":{"generate":15,"review":10}}',
 };
 
