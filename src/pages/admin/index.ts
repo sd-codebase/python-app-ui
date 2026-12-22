@@ -8,3 +8,4 @@ export * from './SupportPage';
 export * from './OfferBannerPage';
 export * from './SocialPostsPage';
 export * from './AppSettingsPage';
+export * from './AppUpdatesPage';
