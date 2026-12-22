@@ -15,7 +15,7 @@ export const endSession = () => {
   window.dispatchEvent(new Event('admin-signed-out'));
 };
 
-export async function api<T>(path: string, body?: unknown, method?: 'POST' | 'PATCH'): Promise<T> {
+export async function api<T>(path: string, body?: unknown, method?: 'POST' | 'PATCH' | 'PUT' | 'DELETE'): Promise<T> {
   const session = readSession();
   let response: Response;
   try {
