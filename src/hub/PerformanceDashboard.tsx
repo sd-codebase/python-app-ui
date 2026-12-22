@@ -3,7 +3,7 @@
    The heavy performance dashboard. Every number comes from the student's own attempts (computed by the admin service);
    a chart with no data shows "Not enough data yet" instead of a made-up shape. */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useEffect, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import ReactECharts from 'echarts-for-react';
 import { animate, motion, useMotionValue, useTransform } from 'framer-motion';
 
@@ -42,10 +42,16 @@ const Count = ({ value, suffix = '' }: { value: number; suffix?: string }) => {
   return <motion.span>{text}</motion.span>;
 };
 
-const Card = ({ title, sub, span = 1, children }: { title: string; sub?: string; span?: number; children: ReactNode }) => (
+/** Number of grid columns for the current width: 6 on desktop, 4 on tablets, 2 on phones. */
+const ColsCtx = createContext(6);
+
+const Card = ({ title, sub, span = 1, children }: { title: string; sub?: string; span?: number; children: ReactNode }) => {
+  const cols = useContext(ColsCtx);
+  const units = cols === 6 ? span * 2 : cols === 4 ? Math.min(4, span * 2) : 2;
+  return (
   <motion.section
     initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }} transition={{ duration: 0.4 }}
-    style={{ gridColumn: `span ${span * 2}`, background: '#fff', borderRadius: 18, padding: 22, display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0, boxShadow: '0 1px 2px rgba(15,23,42,.04), 0 8px 24px rgba(15,23,42,.06)' }}
+    style={{ gridColumn: `span ${units}`, background: '#fff', borderRadius: 18, padding: cols === 2 ? 16 : 22, display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0, boxShadow: '0 1px 2px rgba(15,23,42,.04), 0 8px 24px rgba(15,23,42,.06)' }}
   >
     <div>
       <h3 style={{ margin: 0, fontSize: 16, fontWeight: 650, color: INK, letterSpacing: -0.2 }}>{title}</h3>
@@ -53,7 +59,8 @@ const Card = ({ title, sub, span = 1, children }: { title: string; sub?: string;
     </div>
     {children}
   </motion.section>
-);
+  );
+};
 
 const Empty = () => <div style={{ padding: '28px 0', textAlign: 'center', fontSize: 12, color: MUTE }}>Not enough data yet</div>;
 const polish = (option: any) => {
@@ -184,9 +191,23 @@ export const PerformanceDashboard = ({ numbers, web, draft, accent }: { numbers:
   const quickShare = wrongAll ? Math.round((1000 * quick) / wrongAll) / 10 : null;
   const fastest = Math.min(...subs.map((s) => s.avg_seconds).filter((x: any) => typeof x === 'number'));
 
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    setWidth(el.getBoundingClientRect().width); // measured before the first paint, so charts start at the right size
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(([e]) => setWidth(e.contentRect.width));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const cols = width === 0 ? 6 : width >= 1000 ? 6 : width >= 640 ? 4 : 2;
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 22, background: `linear-gradient(180deg,${mix(ACC, '#FFFFFF', 0.82)} 0%,#EEF2F7 260px)`, padding: 24, borderRadius: 20 }}>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 16 }}>
+    <ColsCtx.Provider value={cols}>
+    <div ref={rootRef} style={{ fontFamily: 'Inter, system-ui, -apple-system, Segoe UI, sans-serif', display: 'flex', flexDirection: 'column', gap: cols === 2 ? 14 : 22, background: `linear-gradient(180deg,${mix(ACC, '#FFFFFF', 0.82)} 0%,#EEF2F7 260px)`, padding: cols === 2 ? 12 : 24, borderRadius: cols === 2 ? 0 : 20 }}>
+      <div key={`k${cols}`} style={{ display: 'grid', gridTemplateColumns: `repeat(${cols === 6 ? 4 : 2}, minmax(0, 1fr))`, gap: cols === 2 ? 10 : 16 }}>
         <Kpi spark={mocks.map((m) => m.score)} label="Latest mock score" value={last?.score ?? null} unit={last ? `/ ${last.max_score}` : ''} note={last && prev ? `${last.score - prev.score >= 0 ? '+' : ''}${last.score - prev.score} vs previous mock` : undefined} />
         <Kpi spark={trend.map((t: any) => t.accuracy)} label="Overall accuracy" value={o.accuracy ?? null} suffix="%" note={`${o.tests ?? 0} tests`} />
         <Kpi spark={trend.map((t: any) => t.attempt_rate)} label="Questions attempted" value={o.attempt_rate ?? null} suffix="%" />
@@ -197,15 +218,13 @@ export const PerformanceDashboard = ({ numbers, web, draft, accent }: { numbers:
         <Kpi label="Syllabus covered" value={f.coverage?.percent ?? null} suffix="%" note={f.coverage ? `${f.coverage.chapters_tried} of ${f.coverage.chapters_total} chapters` : undefined} />
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', gridAutoFlow: 'dense', gap: 22 }}>
+      <div key={`g${cols}`} style={{ display: 'grid', gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gridAutoFlow: 'dense', gap: cols === 2 ? 14 : 22 }}>
         <Card title="At a glance" sub="Accuracy per subject, attempt rate and syllabus coverage" span={3}>
-          <Chart height={200} show={subs.length > 0} option={{
-            series: [
-              ...subs.map((s, i) => ({ type: 'gauge', center: [`${10 + i * 14}%`, '46%'], radius: '72%', startAngle: 90, endAngle: -270, pointer: { show: false }, progress: { show: true, width: 12, itemStyle: { color: SUBJECT_COLOR(s.name) } }, axisLine: { lineStyle: { width: 12, color: [[1, '#DCE3EC']] } }, axisTick: { show: false }, splitLine: { show: false }, axisLabel: { show: false }, detail: { formatter: '{value}%', fontSize: 16, fontWeight: 700, offsetCenter: [0, 0] }, title: { show: true, offsetCenter: [0, '115%'], fontSize: 11 }, data: [{ value: s.accuracy ?? 0, name: s.name }] })),
-              { type: 'gauge', center: [`${10 + subs.length * 14}%`, '46%'], radius: '72%', startAngle: 90, endAngle: -270, pointer: { show: false }, progress: { show: true, width: 12, itemStyle: { color: ACC } }, axisLine: { lineStyle: { width: 12, color: [[1, '#DCE3EC']] } }, axisTick: { show: false }, splitLine: { show: false }, axisLabel: { show: false }, detail: { formatter: '{value}%', fontSize: 16, fontWeight: 700, offsetCenter: [0, 0] }, title: { show: true, offsetCenter: [0, '115%'], fontSize: 11 }, data: [{ value: o.attempt_rate ?? 0, name: 'Attempted' }] },
-              { type: 'gauge', center: [`${24 + subs.length * 14}%`, '46%'], radius: '72%', startAngle: 90, endAngle: -270, pointer: { show: false }, progress: { show: true, width: 12, itemStyle: { color: '#0891B2' } }, axisLine: { lineStyle: { width: 12, color: [[1, '#DCE3EC']] } }, axisTick: { show: false }, splitLine: { show: false }, axisLabel: { show: false }, detail: { formatter: '{value}%', fontSize: 16, fontWeight: 700, offsetCenter: [0, 0] }, title: { show: true, offsetCenter: [0, '115%'], fontSize: 11 }, data: [{ value: f.coverage?.percent ?? 0, name: 'Syllabus' }] },
-            ],
-          }} />
+          <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cols === 2 ? 2 : subs.length + 2}, minmax(0, 1fr))`, gap: 8 }}>
+            {[...subs.map((sb) => ({ name: sb.name, value: sb.accuracy ?? 0, color: SUBJECT_COLOR(sb.name) })), { name: 'Attempted', value: o.attempt_rate ?? 0, color: ACC }, { name: 'Syllabus', value: f.coverage?.percent ?? 0, color: '#0891B2' }].map((g) => (
+              <ReactECharts key={g.name} notMerge style={{ height: 200 }} option={{ animationDuration: 1100, series: [{ type: 'gauge', radius: '78%', center: ['50%', '42%'], startAngle: 90, endAngle: -270, pointer: { show: false }, progress: { show: true, width: 12, roundCap: true, itemStyle: { color: g.color } }, axisLine: { lineStyle: { width: 12, color: [[1, '#DCE3EC']] } }, axisTick: { show: false }, splitLine: { show: false }, axisLabel: { show: false }, detail: { formatter: '{value}%', fontSize: 18, fontWeight: 700, color: INK, offsetCenter: [0, 0] }, title: { show: true, offsetCenter: [0, '118%'], fontSize: 13, color: MUTE }, data: [{ value: g.value, name: g.name }] }] }} />
+            ))}
+          </div>
         </Card>
 
         <Card title="Mock score trend" sub="Full mocks, percentage of the maximum" span={2}>
@@ -384,5 +403,6 @@ export const PerformanceDashboard = ({ numbers, web, draft, accent }: { numbers:
         </Card>
       </div>
     </div>
+    </ColsCtx.Provider>
   );
 };
