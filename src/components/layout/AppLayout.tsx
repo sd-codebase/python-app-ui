@@ -1,4 +1,5 @@
-import { ReactNode } from 'react';
+import { ReactNode, useContext } from 'react';
+import { EmbeddedPage } from './embedded';
 import { Layout } from 'antd';
 import { Header } from './Header';
 import { Sidebar } from './Sidebar';
@@ -12,6 +13,8 @@ interface AppLayoutProps {
 
 export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   const { sidebarCollapsed } = useUIStore();
+  const embedded = useContext(EmbeddedPage);
+  if (embedded) return <>{children}</>;
 
   return (
     <Layout style={{ minHeight: '100vh' }}>

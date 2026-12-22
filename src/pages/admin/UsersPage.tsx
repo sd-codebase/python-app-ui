@@ -85,14 +85,6 @@ export const AdminUsersPage: React.FC = () => {
       ),
     },
     {
-      title: 'OTP',
-      dataIndex: 'otp_code',
-      key: 'otp_code',
-      render: (otpCode: string | null) => (
-        otpCode ? <Tag color="cyan">{otpCode}</Tag> : <Text type="secondary">-</Text>
-      ),
-    },
-    {
       title: 'Status',
       key: 'status',
       render: (_, record) => (
