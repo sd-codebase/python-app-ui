@@ -3,6 +3,7 @@ import { Button, Descriptions, Drawer, Input, Table, Tabs } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { api } from './api';
 import { columns, Failed, PAGE, Title, when } from './common';
+import { WalletPanel } from './Payments';
 
 type Row = Record<string, unknown> & { id: string };
 interface Profile { user: Row; attempts: Row[]; events: Row[]; devices: Row[]; reports: Row[]; tickets: Row[]; tests_generated: number; dpp_days: number }
@@ -48,6 +49,7 @@ export const Users = ({ app, showPhones }: { app: string; showPhones: boolean })
               { key: 'e', label: `Activity (${p.events.length})`, children: list(p.events, [['client_ts', 'When'], 'name', 'screen', ['app_version', 'Version'], 'platform']) },
               { key: 'd', label: `Devices (${p.devices.length})`, children: list(p.devices, ['device_id', 'info', 'first_seen', 'last_seen']) },
               { key: 'r', label: `Reports (${p.reports.length})`, children: list(p.reports, ['reason', 'comment', 'status', 'test_name', 'created_at']) },
+              { key: 'c', label: 'Credits', children: <WalletPanel app={app} userId={p.user.id} showPhones={showPhones} /> },
               { key: 't', label: `Tickets (${p.tickets.length})`, children: list(p.tickets, ['subject', 'message', 'status', 'created_at']) },
             ]} />
           </>
