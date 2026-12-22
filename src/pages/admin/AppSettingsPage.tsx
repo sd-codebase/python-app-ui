@@ -25,6 +25,7 @@ const KNOWN: Record<string, string> = {
   offer_banner_enabled: 'On/off: sign-in offer banner',
   max_unfinished_tests: 'Number: unfinished tests allowed (default 5)',
   hide_ready_made_tests: 'On/off: ON hides the Ready-made tab in the app (rollback = turn OFF)',
+  use_test_pool: 'On/off: ON serves ready-made tests from the pool (chapter, subject, full mock) instead of picking questions on the spot',
   dpt_reattempt: 'On/off: ON lets users try a submitted Daily Practice set again the same day (until 11:59 pm India time)',
   hide_test_delete: 'On/off: ON removes the delete option for tests in the app',
   credits: 'On/off: turn the credits system on (charges, balance on Home). Use targeting to pilot it',
