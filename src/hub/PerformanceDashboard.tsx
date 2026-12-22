@@ -80,8 +80,8 @@ const Kpi = ({ label, value, unit, suffix, note, spark }: { label: string; value
   </motion.div>
 );
 
-const tbl = (columns: any[], rows: any[], key: string | ((r: any) => string) = (r: any) => JSON.stringify(r)) => (
-  <Table size="small" pagination={false} rowKey={key as any} dataSource={rows} columns={columns} scroll={{ x: true }} locale={{ emptyText: 'Not enough data yet' }} />
+const tbl = (columns: any[], rows: any[], key: string | ((r: any) => string) = (r: any) => JSON.stringify(r), empty = 'Not enough data yet') => (
+  <Table size="small" pagination={false} rowKey={key as any} dataSource={rows} columns={columns} scroll={{ x: true }} locale={{ emptyText: empty }} />
 );
 
 
@@ -318,7 +318,7 @@ export const PerformanceDashboard = ({ numbers, web, draft }: { numbers: any; we
           {tbl([{ title: 'Concept', dataIndex: 'name' }, { title: 'Subject', dataIndex: 'subject' }, { title: 'Change', render: (_: any, r: any) => <Tag color="green">{r.earlier}% to {r.recent}%</Tag> }], [...(w.improving_concepts ?? [])].sort((a: any, b: any) => (b.recent - b.earlier) - (a.recent - a.earlier)))}
         </Card>
         <Card title="Concepts slipping" sub="Revise these first">
-          {tbl([{ title: 'Concept', dataIndex: 'name' }, { title: 'Subject', dataIndex: 'subject' }, { title: 'Change', render: (_: any, r: any) => <Tag color="red">{r.earlier}% to {r.recent}%</Tag> }], [...(w.declining_concepts ?? [])].sort((a: any, b: any) => (b.earlier - b.recent) - (a.earlier - a.recent)))}
+          {tbl([{ title: 'Concept', dataIndex: 'name' }, { title: 'Subject', dataIndex: 'subject' }, { title: 'Change', render: (_: any, r: any) => <Tag color="red">{r.earlier}% to {r.recent}%</Tag> }], [...(w.declining_concepts ?? [])].sort((a: any, b: any) => (b.earlier - b.recent) - (a.earlier - a.recent)), (r: any) => r.name, 'No concept has dropped by 15 points or more (needs 6+ answers on a concept)')}
         </Card>
 
         <Card title="Subject summary" sub="All tests">
