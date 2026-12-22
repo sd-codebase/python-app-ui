@@ -11,11 +11,12 @@ import { Reports } from './Reports';
 import { Users } from './Users';
 import { Attempts } from './Attempts';
 import { Activity } from './Activity';
+import { AiInsights } from './AiInsights';
 import { Dpp, Pyq, Settings, Support, Tests } from './Content';
 
 export interface AppInfo { key: string; name: string; render_app: string }
 
-const PAGES = [['all', 'All apps'], ['overview', 'Overview'], ['questions', 'Questions'], ['users', 'Users'], ['attempts', 'Attempts'], ['activity', 'Activity'], ['pyq', 'PYQ'], ['dpp', 'DPP'], ['tests', 'Tests'], ['support', 'Reports & support'], ['settings', 'App settings'], ['explorer', 'Data explorer']];
+const PAGES = [['all', 'All apps'], ['overview', 'Overview'], ['questions', 'Questions'], ['users', 'Users'], ['attempts', 'Attempts'], ['activity', 'Activity'], ['pyq', 'PYQ'], ['dpp', 'DPP'], ['tests', 'Tests'], ['support', 'Reports & support'], ['settings', 'App settings'], ['ai', 'AI insights'], ['explorer', 'Data explorer']];
 
 const readUrl = () => {
   const p = new URLSearchParams(window.location.search);
@@ -80,6 +81,7 @@ export const Shell = () => {
           {where.page === 'tests' && <Tests key={where.app} app={where.app} showPhones={showPhones} />}
           {where.page === 'support' && <Support key={where.app} app={where.app} showPhones={showPhones} />}
           {where.page === 'settings' && <Settings key={where.app} app={where.app} showPhones={showPhones} />}
+          {where.page === 'ai' && <AiInsights key={where.app} app={where.app} showPhones={showPhones} />}
           {where.page === 'reports' && current && <Reports key={where.app} app={where.app} renderApp={current.render_app} />}
           {where.page in MANAGE_PAGES && current && <Manage key={where.app + where.page} app={where.app} appName={current.name} page={where.page as ManagePage} />}
           {where.page === 'explorer' && <Explorer key={where.app} app={where.app} showPhones={showPhones} />}
