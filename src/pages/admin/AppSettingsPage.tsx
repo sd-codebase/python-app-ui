@@ -24,6 +24,12 @@ const KNOWN: Record<string, string> = {
   exam_year: 'Number: exam year shown in the app',
   offer_banner_enabled: 'On/off: sign-in offer banner',
   max_unfinished_tests: 'Number: unfinished tests allowed (default 5)',
+  credits: 'On/off: turn the credits system on (charges, balance on Home). Use targeting to pilot it',
+  credit_free_grant: 'Number: free credits given to every new wallet (default 500)',
+  credit_ad_reward: 'Number: credits for watching one ad (default 5). 0 hides the Get free credits card',
+  credit_ad_daily_cap: 'Number: ads that count per user per day (default 20, 0 = no limit)',
+  credit_admin_max_adjust: 'Number: largest manual credit adjustment allowed (default 5000)',
+  credit_costs: 'JSON: {"chapter":{"generate":3,"review":2},"subject":{"generate":7,"review":3},"mock":{"generate":15,"review":10},"pyq":{"generate":15,"review":10}}',
 };
 
 interface FormValues {
