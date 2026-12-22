@@ -5,8 +5,6 @@ import { useEffect, type ReactNode } from 'react';
 import ReactECharts from 'echarts-for-react';
 import { animate, motion, useMotionValue, useTransform } from 'framer-motion';
 import { Table, Tag } from 'antd';
-import { Am } from './Am';
-import { donutChart, radarChart, sankeyChart, trendChart } from './amCharts';
 
 const INK = '#0F172A';
 const MUTE = '#64748B';
@@ -15,7 +13,17 @@ const CH = '#1D4ED8';
 const BI = '#0D9488';
 const RED = '#DC2626';
 const GRN = '#16A34A';
-const ACC = '#5B21B6';
+let ACC = '#5B21B6';
+let ACC2 = '#7C3AED'; // lighter shade of the accent
+let ACC_D = '#4C1D95'; // darker shade
+let ACC_DD = '#2E1065'; // darkest, for the hero banner
+const hex2 = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const mix = (h: string, to: string, t: number) => { const a = hex2(h), b = hex2(to); return `#${a.map((v, i) => Math.round(v + (b[i] - v) * t).toString(16).padStart(2, '0')).join('')}`; };
+/** The dashboard takes the app's primary colour as its accent; the rest of the palette stays strong and fixed. */
+const applyAccent = (hex?: string) => {
+  const h = /^#[0-9a-fA-F]{6}$/.test(hex ?? '') ? (hex as string) : '#5B21B6';
+  ACC = h; ACC2 = mix(h, '#FFFFFF', 0.18); ACC_D = mix(h, '#000000', 0.3); ACC_DD = mix(h, '#000000', 0.6);
+};
 const GREY = '#94A3B8';
 const SUBJECT_COLOR = (name: string) => (/phys/i.test(name) ? PH : /chem/i.test(name) ? CH : /bio|zoo|bot/i.test(name) ? BI : ACC);
 
@@ -86,15 +94,15 @@ const tbl = (columns: any[], rows: any[], key: string | ((r: any) => string) = (
 
 
 const KIND: Record<string, { label: string; color: string; bg: string }> = {
-  concept: { label: 'Concept', color: '#5B21B6', bg: '#5B21B6' }, subject: { label: 'Subject', color: '#1D4ED8', bg: '#1D4ED8' },
+  concept: { label: 'Concept', color: ACC, bg: ACC }, subject: { label: 'Subject', color: '#1D4ED8', bg: '#1D4ED8' },
   basics: { label: 'Basics', color: '#0D9488', bg: '#0D9488' }, attempt: { label: 'Attempts', color: '#EA580C', bg: '#EA580C' },
-  guess: { label: 'Guessing', color: '#DC2626', bg: '#DC2626' }, speed: { label: 'Speed', color: '#0891B2', bg: '#0891B2' }, mock: { label: 'Mocks', color: '#5B21B6', bg: '#5B21B6' },
+  guess: { label: 'Guessing', color: '#DC2626', bg: '#DC2626' }, speed: { label: 'Speed', color: '#0891B2', bg: '#0891B2' }, mock: { label: 'Mocks', color: ACC, bg: ACC },
 };
 const InsightsAndPlan = ({ draft, plan }: { draft?: { summary: string; tips: string[] }; plan: any[] }) => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: 26 }}>
     {draft ? (
       <>
-        <div style={{ position: 'relative', overflow: 'hidden', borderRadius: 20, padding: '28px 32px', color: '#fff', background: 'linear-gradient(135deg,#2E1065 0%,#5B21B6 55%,#1D4ED8 100%)' }}>
+        <div style={{ position: 'relative', overflow: 'hidden', borderRadius: 20, padding: '28px 32px', color: '#fff', background: `linear-gradient(135deg,${ACC_DD} 0%,${ACC_D} 55%,${ACC} 100%)` }}>
           <div style={{ position: 'absolute', right: -40, top: -40, width: 220, height: 220, borderRadius: '50%', background: 'rgba(255,255,255,.08)' }} />
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 12, fontWeight: 700, letterSpacing: 1.2, background: 'rgba(255,255,255,.16)', borderRadius: 999, padding: '5px 12px' }}>✦ AI INSIGHTS</div>
           <p style={{ margin: '14px 0 0', fontSize: 20, lineHeight: 1.5, fontWeight: 600, maxWidth: 980, position: 'relative' }}>{draft.summary}</p>
@@ -117,7 +125,7 @@ const InsightsAndPlan = ({ draft, plan }: { draft?: { summary: string; tips: str
       <div>
         <div style={{ fontSize: 15, fontWeight: 650, color: INK, marginBottom: 14 }}>Step-by-step plan</div>
         <div style={{ position: 'relative', paddingLeft: 8 }}>
-          <div style={{ position: 'absolute', left: 25, top: 12, bottom: 12, width: 2, background: 'linear-gradient(#7C3AED,#E2E8F0)' }} />
+          <div style={{ position: 'absolute', left: 25, top: 12, bottom: 12, width: 2, background: `linear-gradient(${ACC2},#E2E8F0)` }} />
           {plan.map((st, i) => {
             const k = KIND[st.kind] ?? KIND.mock;
             return (
@@ -139,7 +147,8 @@ const InsightsAndPlan = ({ draft, plan }: { draft?: { summary: string; tips: str
   </div>
 );
 
-export const PerformanceDashboard = ({ numbers, web, draft }: { numbers: any; web: any; draft?: { summary: string; tips: string[] } }) => {
+export const PerformanceDashboard = ({ numbers, web, draft, accent }: { numbers: any; web: any; draft?: { summary: string; tips: string[] }; accent?: string }) => {
+  applyAccent(accent);
   const o = numbers?.overall ?? {};
   const w = web ?? {};
   const f = w.full ?? {};
@@ -157,7 +166,7 @@ export const PerformanceDashboard = ({ numbers, web, draft }: { numbers: any; we
   const fastest = Math.min(...subs.map((s) => s.avg_seconds).filter((x: any) => typeof x === 'number'));
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 22, background: 'linear-gradient(180deg,#E9E3FB 0%,#EEF2F7 260px)', padding: 24, borderRadius: 20 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 22, background: `linear-gradient(180deg,${mix(ACC, '#FFFFFF', 0.82)} 0%,#EEF2F7 260px)`, padding: 24, borderRadius: 20 }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 16 }}>
         <Kpi spark={mocks.map((m) => m.score)} label="Latest mock score" value={last?.score ?? null} unit={last ? `/ ${last.max_score}` : ''} note={last && prev ? `${last.score - prev.score >= 0 ? '+' : ''}${last.score - prev.score} vs previous mock` : undefined} />
         <Kpi spark={trend.map((t: any) => t.accuracy)} label="Overall accuracy" value={o.accuracy ?? null} suffix="%" note={`${o.tests ?? 0} tests`} />
@@ -181,7 +190,7 @@ export const PerformanceDashboard = ({ numbers, web, draft }: { numbers: any; we
         </Card>
 
         <Card title="Mock score trend" sub="Full mocks, percentage of the maximum" span={2}>
-          <Am height={320} show={mocks.length > 0} data={mocks.map((m, i) => ({ name: m.name || `Mock ${i + 1}`, value: m.percentage }))} build={trendChart} />
+          <Chart show={mocks.length > 0} option={{ grid, tooltip: { trigger: 'axis' }, xAxis: { type: 'category', data: mockNames }, yAxis: pctAxis, series: [{ type: 'line', smooth: 0.3, symbolSize: 12, data: mocks.map((m) => m.percentage), areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: ACC + '88' }, { offset: 1, color: ACC + '00' }] } }, lineStyle: { width: 4, color: ACC }, itemStyle: { color: '#fff', borderColor: ACC, borderWidth: 3 }, label: { show: true, formatter: '{c}%', fontWeight: 700, color: INK } }] }} />
         </Card>
         <Card title="Where the questions went" sub="Right, wrong and skipped per mock">
           <Chart show={mocks.length > 0} option={{ grid, tooltip: { trigger: 'axis' }, legend: {}, xAxis: { type: 'category', data: mockNames }, yAxis: { type: 'value' }, series: [['Right', 'right', GRN], ['Wrong', 'wrong', RED], ['Skipped', 'skipped', GREY]].map(([n, k, c]) => ({ name: n, type: 'bar', stack: 'q', data: mocks.map((m) => m[k as string]), itemStyle: { color: c }, label: { show: true, color: '#fff', fontSize: 10 } })) }} />
@@ -191,17 +200,17 @@ export const PerformanceDashboard = ({ numbers, web, draft }: { numbers: any; we
         </Card>
 
         <Card title="Subject strength radar" sub="Accuracy, attempt rate, hard-question accuracy, speed (against the fastest subject)">
-          <Am height={340} show={subs.length > 0} data={{ axes: ['Accuracy', 'Attempt rate', 'Hard questions', 'Speed'], series: subs.map((sb) => ({ name: sb.name, color: SUBJECT_COLOR(sb.name), values: [sb.accuracy ?? 0, 100 - (sb.skip_rate ?? 0), (sb.by_difficulty ?? []).slice(-1)[0]?.accuracy ?? 0, sb.avg_seconds ? Math.min(100, Math.round((100 * fastest) / sb.avg_seconds)) : 0] })) }} build={radarChart} />
+          <Chart height={340} show={subs.length > 0} option={{ tooltip: {}, legend: { bottom: 0 }, radar: { radius: '62%', indicator: [{ name: 'Accuracy', max: 100 }, { name: 'Attempt rate', max: 100 }, { name: 'Hard questions', max: 100 }, { name: 'Speed', max: 100 }] }, series: [{ type: 'radar', data: subs.map((sb) => ({ name: sb.name, value: [sb.accuracy ?? 0, 100 - (sb.skip_rate ?? 0), (sb.by_difficulty ?? []).slice(-1)[0]?.accuracy ?? 0, sb.avg_seconds ? Math.min(100, Math.round((100 * fastest) / sb.avg_seconds)) : 0], lineStyle: { color: SUBJECT_COLOR(sb.name), width: 3 }, itemStyle: { color: SUBJECT_COLOR(sb.name) }, areaStyle: { opacity: 0.2 } })) }] }} />
         </Card>
         <Card title="Accuracy by subject and difficulty" sub="Level 1 easy to level 3 hard" span={2}>
           <Chart show={subs.length > 0} option={{ grid, tooltip: { trigger: 'axis' }, legend: {}, xAxis: { type: 'category', data: subs.map((s) => s.name) }, yAxis: pctAxis, series: [1, 2, 3].map((lv) => ({ name: `Level ${lv}`, type: 'bar', data: subs.map((s) => (s.by_difficulty ?? []).find((d: any) => d.level === lv)?.accuracy ?? null), itemStyle: { color: ['#9CA3AF', '#475569', '#1F2937'][lv - 1] }, label: { show: true, fontSize: 10, formatter: '{c}' } })) }} />
         </Card>
         <Card title="Overall outcome" sub="All questions in every test">
-          <Am height={340} show={!!f.funnel?.questions} data={[{ name: 'Right', value: f.funnel?.right ?? 0, color: GRN }, { name: 'Wrong', value: f.funnel?.wrong ?? 0, color: RED }, { name: 'Skipped', value: (f.funnel?.questions ?? 0) - (f.funnel?.attempted ?? 0), color: GREY }]} build={donutChart} />
+          <Chart height={340} show={!!f.funnel?.questions} option={{ tooltip: { trigger: 'item' }, legend: { top: 0 }, series: [{ type: 'pie', radius: ['50%', '72%'], center: ['50%', '56%'], itemStyle: { borderColor: '#fff', borderWidth: 3, borderRadius: 8 }, label: { show: false }, data: [{ name: 'Right', value: f.funnel?.right, itemStyle: { color: GRN } }, { name: 'Wrong', value: f.funnel?.wrong, itemStyle: { color: RED } }, { name: 'Skipped', value: (f.funnel?.questions ?? 0) - (f.funnel?.attempted ?? 0), itemStyle: { color: GREY } }] }] }} />
         </Card>
 
         <Card title="How long each question took" sub="Bars: answers. Line: accuracy" span={2}>
-          <Chart show={(f.time_buckets ?? []).some((b: any) => b.answers)} option={{ grid: { ...grid, right: 44 }, tooltip: { trigger: 'axis' }, legend: {}, xAxis: { type: 'category', data: (f.time_buckets ?? []).map((b: any) => b.label) }, yAxis: [{ type: 'value' }, { ...pctAxis, splitLine: { show: false } }], series: [{ name: 'Answers', type: 'bar', data: (f.time_buckets ?? []).map((b: any) => b.answers), itemStyle: { color: '#7C3AED' }, label: { show: true, position: 'insideBottom', color: INK } }, { name: 'Accuracy', type: 'line', yAxisIndex: 1, data: (f.time_buckets ?? []).map((b: any) => b.accuracy), itemStyle: { color: RED }, lineStyle: { width: 2.5 } }] }} />
+          <Chart show={(f.time_buckets ?? []).some((b: any) => b.answers)} option={{ grid: { ...grid, right: 44 }, tooltip: { trigger: 'axis' }, legend: {}, xAxis: { type: 'category', data: (f.time_buckets ?? []).map((b: any) => b.label) }, yAxis: [{ type: 'value' }, { ...pctAxis, splitLine: { show: false } }], series: [{ name: 'Answers', type: 'bar', data: (f.time_buckets ?? []).map((b: any) => b.answers), itemStyle: { color: ACC2 }, label: { show: true, position: 'insideBottom', color: INK } }, { name: 'Accuracy', type: 'line', yAxisIndex: 1, data: (f.time_buckets ?? []).map((b: any) => b.accuracy), itemStyle: { color: RED }, lineStyle: { width: 2.5 } }] }} />
         </Card>
         <Card title="Subject accuracy across mocks" sub="One line per subject" span={2}>
           <Chart show={mocks.length > 1} option={{ grid, tooltip: { trigger: 'axis' }, legend: {}, xAxis: { type: 'category', data: mockNames }, yAxis: pctAxis, series: subjectNames.map((n) => ({ name: n, type: 'line', symbolSize: 9, data: mocks.map((m) => m.subjects.find((s: any) => s.name === n)?.accuracy ?? null), lineStyle: { width: 3, color: SUBJECT_COLOR(n) }, itemStyle: { color: SUBJECT_COLOR(n) }, label: { show: true, formatter: '{c}%' } })) }} />
@@ -213,7 +222,7 @@ export const PerformanceDashboard = ({ numbers, web, draft }: { numbers: any; we
           <Chart show={(f.chapters_all ?? []).length > 0} option={{ tooltip: { formatter: (p: any) => `${p.name}<br/>${p.value} answers · ${p.data.acc}%` }, series: [{ type: 'treemap', roam: false, breadcrumb: { show: false }, label: { formatter: (p: any) => `${p.name}\n${p.data.acc}%`, color: '#fff', fontWeight: 600 }, data: (f.chapters_all ?? []).map((c: any) => ({ name: c.chapter, value: c.answered, acc: c.accuracy ?? 0, itemStyle: { color: (c.accuracy ?? 0) < 35 ? '#DC2626' : (c.accuracy ?? 0) < 55 ? '#F59E0B' : (c.accuracy ?? 0) < 75 ? '#34D399' : '#16A34A', borderColor: '#fff', borderWidth: 2 } })) }] }} />
         </Card>
         <Card title="Time spread per subject" sub="Box: middle half. Line: median. Whiskers: fastest and slowest">
-          <Chart show={(f.time_box ?? []).length > 0} option={{ grid, tooltip: {}, xAxis: { type: 'category', data: (f.time_box ?? []).map((b: any) => b.subject) }, yAxis: { type: 'value', axisLabel: { formatter: '{value}s' } }, series: [{ type: 'boxplot', data: (f.time_box ?? []).map((b: any) => [b.min, b.q1, b.median, b.q3, b.max]), itemStyle: { color: '#8B5CF6', borderColor: ACC } }] }} />
+          <Chart show={(f.time_box ?? []).length > 0} option={{ grid, tooltip: {}, xAxis: { type: 'category', data: (f.time_box ?? []).map((b: any) => b.subject) }, yAxis: { type: 'value', axisLabel: { formatter: '{value}s' } }, series: [{ type: 'boxplot', data: (f.time_box ?? []).map((b: any) => [b.min, b.q1, b.median, b.q3, b.max]), itemStyle: { color: ACC2, borderColor: ACC } }] }} />
         </Card>
 
         <Card title="Where the latest mock's marks went" sub="From the maximum to the score" span={2}>
@@ -246,23 +255,23 @@ export const PerformanceDashboard = ({ numbers, web, draft }: { numbers: any; we
           })()} />
         </Card>
         <Card title="Time sinks" sub="Average seconds per question by chapter (lollipop)">
-          <Chart show={(f.time_sinks ?? []).length > 0} option={{ grid: { ...grid, right: 50 }, tooltip: {}, xAxis: { type: 'value', splitNumber: 3, axisLabel: { formatter: '{value}s' } }, yAxis: { type: 'category', inverse: true, data: (f.time_sinks ?? []).map((c: any) => c.chapter) }, series: [{ type: 'bar', barWidth: 2, itemStyle: { color: '#7C3AED' }, data: (f.time_sinks ?? []).map((c: any) => c.avg_seconds) }, { type: 'scatter', symbolSize: 12, itemStyle: { color: ACC }, data: (f.time_sinks ?? []).map((c: any) => c.avg_seconds), label: { show: true, position: 'right', formatter: '{c}s' } }] }} />
+          <Chart show={(f.time_sinks ?? []).length > 0} option={{ grid: { ...grid, right: 50 }, tooltip: {}, xAxis: { type: 'value', splitNumber: 3, axisLabel: { formatter: '{value}s' } }, yAxis: { type: 'category', inverse: true, data: (f.time_sinks ?? []).map((c: any) => c.chapter) }, series: [{ type: 'bar', barWidth: 2, itemStyle: { color: ACC2 }, data: (f.time_sinks ?? []).map((c: any) => c.avg_seconds) }, { type: 'scatter', symbolSize: 12, itemStyle: { color: ACC }, data: (f.time_sinks ?? []).map((c: any) => c.avg_seconds), label: { show: true, position: 'right', formatter: '{c}s' } }] }} />
         </Card>
         <Card title="Speed against accuracy by chapter" sub="Bubble size = answers. Top-left is the ideal corner">
           <Chart show={(f.chapters_all ?? []).some((c: any) => c.avg_seconds != null)} option={{ grid, tooltip: { formatter: (p: any) => `${p.data[3]}<br/>${p.data[0]}s · ${p.data[1]}%` }, xAxis: { type: 'value', name: 'seconds per question', nameLocation: 'middle', nameGap: 24 }, yAxis: pctAxis, series: [{ type: 'scatter', symbolSize: (d: any) => 8 + Math.sqrt(d[2]) * 1.6, data: (f.chapters_all ?? []).filter((c: any) => c.avg_seconds != null && c.accuracy != null).map((c: any) => [c.avg_seconds, c.accuracy, c.answered, c.chapter]), itemStyle: { color: ACC, opacity: 0.5 } }] }} />
         </Card>
 
         <Card title="Answer flow (Sankey)" sub="How the questions turned into right and wrong answers" span={2}>
-          <Am height={340} show={!!f.funnel?.questions} data={[{ from: 'Questions', to: 'Attempted', value: f.funnel?.attempted ?? 0 }, { from: 'Questions', to: 'Skipped', value: (f.funnel?.questions ?? 0) - (f.funnel?.attempted ?? 0) }, { from: 'Attempted', to: 'Right', value: f.funnel?.right ?? 0 }, { from: 'Attempted', to: 'Wrong', value: f.funnel?.wrong ?? 0 }]} build={sankeyChart} />
+          <Chart height={340} show={!!f.funnel?.questions} option={{ tooltip: {}, series: [{ type: 'sankey', left: 10, right: 90, nodeWidth: 18, nodeGap: 18, emphasis: { focus: 'adjacency' }, lineStyle: { opacity: 0.45 }, label: { fontWeight: 600, color: INK }, data: [{ name: 'Questions', itemStyle: { color: ACC } }, { name: 'Attempted', itemStyle: { color: CH } }, { name: 'Skipped', itemStyle: { color: GREY } }, { name: 'Right', itemStyle: { color: GRN } }, { name: 'Wrong', itemStyle: { color: RED } }], links: [{ source: 'Questions', target: 'Attempted', value: f.funnel?.attempted }, { source: 'Questions', target: 'Skipped', value: (f.funnel?.questions ?? 0) - (f.funnel?.attempted ?? 0) }, { source: 'Attempted', target: 'Right', value: f.funnel?.right }, { source: 'Attempted', target: 'Wrong', value: f.funnel?.wrong }] }] }} />
         </Card>
         <Card title="Guessing and skipping" sub="Wrong answers given in under 15 seconds">
           <Chart show={quickShare != null} option={{ series: [{ type: 'gauge', radius: '90%', progress: { show: true, width: 14, itemStyle: { color: RED } }, axisLine: { lineStyle: { width: 14 } }, axisTick: { show: false }, splitLine: { show: false }, axisLabel: { show: false }, pointer: { show: false }, detail: { formatter: '{value}%', fontSize: 26, fontWeight: 700, offsetCenter: [0, '10%'] }, title: { offsetCenter: [0, '45%'], fontSize: 11 }, data: [{ value: quickShare, name: `${quick} of ${wrongAll} wrong answers were quick` }] }] }} />
         </Card>
         <Card title="Practice calendar" sub="Questions answered per day, last 12 weeks" span={2}>
-          <Chart height={240} show={(f.calendar_84_days ?? []).some((d: any) => d.questions)} option={{ tooltip: { formatter: (p: any) => `${p.value[0]}: ${p.value[1]} questions` }, visualMap: { show: false, min: 0, max: Math.max(...(f.calendar_84_days ?? []).map((d: any) => d.questions), 1), inRange: { color: ['#DCE3EC', '#6D28D9', '#4338CA'] } }, calendar: { range: [f.calendar_84_days?.[0]?.date, f.calendar_84_days?.slice(-1)[0]?.date], cellSize: ['auto', 20], top: 24, left: 40, right: 10, itemStyle: { borderWidth: 3, borderColor: '#fff' }, yearLabel: { show: false }, dayLabel: { firstDay: 1 }, splitLine: { show: false } }, series: [{ type: 'heatmap', coordinateSystem: 'calendar', data: (f.calendar_84_days ?? []).map((d: any) => [d.date, d.questions]) }] }} />
+          <Chart height={240} show={(f.calendar_84_days ?? []).some((d: any) => d.questions)} option={{ tooltip: { formatter: (p: any) => `${p.value[0]}: ${p.value[1]} questions` }, visualMap: { show: false, min: 0, max: Math.max(...(f.calendar_84_days ?? []).map((d: any) => d.questions), 1), inRange: { color: ['#DCE3EC', ACC_D, '#4338CA'] } }, calendar: { range: [f.calendar_84_days?.[0]?.date, f.calendar_84_days?.slice(-1)[0]?.date], cellSize: ['auto', 20], top: 24, left: 40, right: 10, itemStyle: { borderWidth: 3, borderColor: '#fff' }, yearLabel: { show: false }, dayLabel: { firstDay: 1 }, splitLine: { show: false } }, series: [{ type: 'heatmap', coordinateSystem: 'calendar', data: (f.calendar_84_days ?? []).map((d: any) => [d.date, d.questions]) }] }} />
         </Card>
         <Card title="Questions by weekday" sub="Average questions on days you practised">
-          <Chart show={(f.weekday ?? []).some((d: any) => d.average_questions)} option={{ grid, tooltip: {}, xAxis: { type: 'category', data: (f.weekday ?? []).map((d: any) => d.day) }, yAxis: { type: 'value' }, series: [{ type: 'bar', data: (f.weekday ?? []).map((d: any) => d.average_questions), itemStyle: { color: '#6D28D9' }, label: { show: true } }] }} />
+          <Chart show={(f.weekday ?? []).some((d: any) => d.average_questions)} option={{ grid, tooltip: {}, xAxis: { type: 'category', data: (f.weekday ?? []).map((d: any) => d.day) }, yAxis: { type: 'value' }, series: [{ type: 'bar', data: (f.weekday ?? []).map((d: any) => d.average_questions), itemStyle: { color: ACC_D }, label: { show: true } }] }} />
         </Card>
         <Card title="Predicted rank by mock" sub="Estimated when each mock was submitted">
           <Chart show={mocks.some((m) => m.rank)} option={{ grid: { ...grid }, tooltip: {}, xAxis: { type: 'category', data: mockNames }, yAxis: { type: 'value', inverse: true, axisLabel: { formatter: (v: number) => v.toLocaleString('en-IN') } }, series: [{ type: 'line', symbolSize: 10, itemStyle: { color: ACC }, data: mocks.map((m) => m.rank?.predicted_rank ?? null) }, { type: 'line', lineStyle: { type: 'dashed', color: GREY }, symbol: 'none', data: mocks.map((m) => m.rank?.rank_range?.lower ?? null) }, { type: 'line', lineStyle: { type: 'dashed', color: GREY }, symbol: 'none', data: mocks.map((m) => m.rank?.rank_range?.upper ?? null) }] }} />
