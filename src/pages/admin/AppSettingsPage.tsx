@@ -37,6 +37,7 @@ const KNOWN: Record<string, string> = {
   credit_ad_device_daily_cap: 'Number: ads that count per device per day (0 = same as the per-user cap). Stops one phone farming many accounts',
   unfinished_expire_days: 'Number: unfinished generated tests older than this many days stop counting toward the limit (0 = never)',
   performance_dashboard: 'On/off: turn on the Performance dashboard (Beta) in the app',
+  performance_ai: 'On/off: master switch for AI insights on the web dashboard. OFF = the admin cannot generate or publish and students see nothing. Manage them on the AI insights page',
   performance_unlock_mocks: 'Number: full mock tests a student must finish before the dashboard shows results (default 3)',
   credit_costs: 'JSON: {"chapter":{"generate":3,"review":2},"subject":{"generate":7,"review":3},"mock":{"generate":15,"review":10},"pyq":{"generate":15,"review":10}}',
 };
