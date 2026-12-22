@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Alert, AutoComplete, Button, Card, Col, Divider, Drawer, Form, Input, Popconfirm, Row, Select, Space, Spin, Statistic, Table, Tag, Typography, message } from 'antd';
+import { Alert, AutoComplete, Button, Card, Drawer, Form, Input, Popconfirm, Select, Space, Spin, Table, Tag, Typography, message } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './api';
+import { PerformanceDashboard } from './PerformanceDashboard';
 import { Failed, Title, when } from './common';
 
 type Status = 'none' | 'draft' | 'draft_newer' | 'published';
@@ -17,60 +18,6 @@ const STATUS: Record<Status, { color: string; label: string }> = {
   draft: { color: 'orange', label: 'Draft (not visible)' },
   draft_newer: { color: 'gold', label: 'Newer draft (old one live)' },
   published: { color: 'green', label: 'Published' },
-};
-const pct = (n?: number | null) => (n == null ? '-' : `${n}%`);
-const secs = (n?: number | null) => (n == null ? '-' : n >= 60 ? `${Math.floor(n / 60)}m ${Math.round(n % 60)}s` : `${Math.round(n)}s`);
-
-const PreviewBody = ({ p }: { p: Preview }) => {
-  const n = p.numbers ?? {};
-  const w = p.web ?? {};
-  const o = n.overall ?? {};
-  const ai = p.draft;
-  return (
-    <>
-      <Card size="small" title="AI insights (draft)" style={{ marginBottom: 12 }}>
-        {ai ? (
-          <>
-            <Typography.Paragraph strong>{ai.summary}</Typography.Paragraph>
-            <ol>{ai.tips.map((t, i) => <li key={i}>{t}</li>)}</ol>
-            <Typography.Text type="secondary">{ai.model} · {ai.language} · based on {ai.based_on_tests} tests · {when(ai.generated_at)}</Typography.Text>
-          </>
-        ) : <Typography.Text type="secondary">No draft yet. Press Generate on the list.</Typography.Text>}
-      </Card>
-      <Row gutter={[12, 12]}>
-        <Col span={6}><Statistic title="Tests" value={o.tests} /></Col>
-        <Col span={6}><Statistic title="Accuracy" value={pct(o.accuracy)} /></Col>
-        <Col span={6}><Statistic title="Attempted" value={pct(o.attempt_rate)} /></Col>
-        <Col span={6}><Statistic title="Avg time / question" value={secs(o.avg_seconds_per_question)} /></Col>
-        <Col span={6}><Statistic title="Negative marks lost" value={o.negative_marks_lost} /></Col>
-        <Col span={6}><Statistic title="Mock best" value={pct(w.mock_summary?.best)} /></Col>
-        <Col span={6}><Statistic title="Mock average" value={pct(w.mock_summary?.average)} /></Col>
-        <Col span={6}><Statistic title="Active days" value={w.activity?.active_days} /></Col>
-      </Row>
-      <Divider orientation="left">Subjects</Divider>
-      <Table size="small" pagination={false} rowKey="subject_id" dataSource={w.subjects_detail ?? []} columns={[
-        { title: 'Subject', dataIndex: 'name' },
-        { title: 'Accuracy', dataIndex: 'accuracy', render: pct },
-        { title: 'Skipped', dataIndex: 'skip_rate', render: pct },
-        { title: 'Avg time', dataIndex: 'avg_seconds', render: secs },
-        { title: 'By difficulty', dataIndex: 'by_difficulty', render: (d: any[]) => (d ?? []).map((x) => `L${x.level}: ${pct(x.accuracy)}`).join('  ') },
-      ]} />
-      <Divider orientation="left">Weakest chapters</Divider>
-      <Table size="small" pagination={false} rowKey={(r: any) => r.name + r.subject} dataSource={(w.chapters ?? []).slice(0, 10)} columns={[
-        { title: 'Chapter', dataIndex: 'name' }, { title: 'Subject', dataIndex: 'subject' },
-        { title: 'Accuracy', dataIndex: 'accuracy', render: pct }, { title: 'Answered', dataIndex: 'attempted' }, { title: 'Avg time', dataIndex: 'avg_seconds', render: secs },
-      ]} />
-      <Divider orientation="left">Concepts</Divider>
-      <Typography.Paragraph><b>Weakest: </b>{(n.weakest_concepts ?? []).map((c: any) => `${c.name} (${pct(c.accuracy)})`).join(', ') || '-'}</Typography.Paragraph>
-      <Typography.Paragraph><b>Getting better: </b>{(w.improving_concepts ?? []).map((c: any) => `${c.name} (${c.earlier}% → ${c.recent}%)`).join(', ') || '-'}</Typography.Paragraph>
-      <Typography.Paragraph><b>Slipping: </b>{(w.declining_concepts ?? []).map((c: any) => `${c.name} (${c.earlier}% → ${c.recent}%)`).join(', ') || '-'}</Typography.Paragraph>
-      <Divider orientation="left">Time and guessing</Divider>
-      <Typography.Paragraph>{(w.time_buckets ?? []).map((b: any) => `${b.label}: ${b.attempted} questions, ${pct(b.accuracy)}`).join('   ·   ')}</Typography.Paragraph>
-      <Typography.Paragraph>Wrong answers in under 15 s: {w.guessing?.quick_wrong} ({pct(w.guessing?.share_of_wrong)} of wrong). Skipped after looking: {w.guessing?.skipped_after_time}.</Typography.Paragraph>
-      <Divider orientation="left">Improvement plan (rules)</Divider>
-      <ol>{(n.plan ?? []).map((s: any, i: number) => <li key={i}><b>{s.title}</b> {s.detail}</li>)}</ol>
-    </>
-  );
 };
 
 export const AiInsights = ({ app, showPhones }: { app: string; showPhones: boolean }) => {
@@ -153,7 +100,7 @@ export const AiInsights = ({ app, showPhones }: { app: string; showPhones: boole
           </Card>
         </>
       )}
-      <Drawer open={!!open} onClose={() => setOpen(null)} width={820} title={`${open?.name || open?.user_id.slice(0, 8) || ''} ${open?.whatsapp ? '· ' + open.whatsapp : ''}`}
+      <Drawer open={!!open} onClose={() => setOpen(null)} width="min(1500px, 96vw)" title={`${open?.name || open?.user_id.slice(0, 8) || ''} ${open?.whatsapp ? '· ' + open.whatsapp : ''}`}
         extra={open && p ? (
           <Space>
             <Tag color={STATUS[p.status].color}>{STATUS[p.status].label}</Tag>
@@ -165,7 +112,7 @@ export const AiInsights = ({ app, showPhones }: { app: string; showPhones: boole
             </Popconfirm>
           </Space>
         ) : null}>
-        {preview.isLoading ? <Spin /> : p ? <PreviewBody p={p} /> : <Alert type="error" message={preview.error?.message || 'Could not load the preview'} />}
+        {preview.isLoading ? <Spin /> : p ? <PerformanceDashboard numbers={p.numbers} web={p.web} draft={p.draft} /> : <Alert type="error" message={preview.error?.message || 'Could not load the preview'} />}
       </Drawer>
     </>
   );
