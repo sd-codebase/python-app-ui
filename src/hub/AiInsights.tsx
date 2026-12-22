@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Button, Card, Col, Divider, Drawer, Form, Input, Popconfirm, Row, Select, Space, Spin, Statistic, Table, Tag, Typography, message } from 'antd';
+import { Alert, AutoComplete, Button, Card, Col, Divider, Drawer, Form, Input, Popconfirm, Row, Select, Space, Spin, Statistic, Table, Tag, Typography, message } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './api';
 import { Failed, Title, when } from './common';
@@ -83,6 +83,7 @@ export const AiInsights = ({ app, showPhones }: { app: string; showPhones: boole
   const overview = useQuery({ queryKey: ['ai', app, showPhones], queryFn: () => api<Overview>(`${base}?show_phones=${showPhones}`) });
   const preview = useQuery({ queryKey: ['ai-preview', app, open?.user_id, showPhones], enabled: !!open, queryFn: () => api<Preview>(`${base}/${open!.user_id}/preview?show_phones=${showPhones}`) });
   const data = overview.data;
+  const models = useQuery({ queryKey: ['ai-models', app, data?.key_set], enabled: !!data?.key_set, retry: false, queryFn: () => api<string[]>(`${base}/models`) });
   const refresh = () => qc.invalidateQueries({ queryKey: ['ai'] }).then(() => qc.invalidateQueries({ queryKey: ['ai-preview'] }));
 
   const save = useMutation({
@@ -117,7 +118,7 @@ export const AiInsights = ({ app, showPhones }: { app: string; showPhones: boole
               {!data?.flag_on && <Alert type="warning" showIcon message="The performance_ai setting is OFF for this app. Until it is ON, generating and publishing are blocked." />}
               <Form form={form} layout="inline" onFinish={(v) => save.mutate(v)} style={{ rowGap: 8 }}>
                 <Form.Item name="api_key" label="Gemini API key"><Input.Password style={{ width: 320 }} autoComplete="off" placeholder={data?.key_set ? 'saved (type to replace)' : 'paste key'} /></Form.Item>
-                <Form.Item name="model" label="Model"><Input style={{ width: 200 }} placeholder={data?.model} /></Form.Item>
+                <Form.Item name="model" label="Model"><AutoComplete style={{ width: 240 }} placeholder={data?.model} options={(models.data ?? []).map((m) => ({ value: m }))} filterOption={(v, o) => !!o?.value.toString().includes(v)} /></Form.Item>
                 <Button type="primary" htmlType="submit" loading={save.isPending}>Save</Button>
                 {data?.key_set && (
                   <Popconfirm title="Remove the saved key?" onConfirm={() => api(`${base}/config/key`, {}, 'DELETE').then(refresh).catch((e: Error) => message.error(e.message))}>
@@ -125,6 +126,8 @@ export const AiInsights = ({ app, showPhones }: { app: string; showPhones: boole
                   </Popconfirm>
                 )}
               </Form>
+              {data?.key_set && models.error && <Alert type="warning" showIcon message={`Could not load the model list: ${models.error.message}`} />}
+              {data?.key_set && models.data && <Typography.Text type="secondary">{models.data.length} models available for this key. Pick one in the Model box and press Save.</Typography.Text>}
               <Typography.Text type="secondary">The key is stored in the admin database, works for all apps, and is never shown again.</Typography.Text>
             </Space>
           </Card>
