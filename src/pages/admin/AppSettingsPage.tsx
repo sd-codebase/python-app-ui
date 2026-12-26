@@ -18,6 +18,10 @@ const TYPES: { value: SettingType; label: string }[] = [
 
 // Keys the apps and backend already know; shown as a hint when adding.
 const KNOWN: Record<string, string> = {
+  sms_otp: 'On/off: ON also sends the login OTP by SMS (Fast2SMS) next to WhatsApp. One SMS per number per minute. Use "Always ON for" to test on one number first',
+  server_fast2sms_api_key: 'Text: Fast2SMS API key (Fast2SMS > Dev API). Server only, never sent to the app',
+  server_fast2sms_sender_id: 'Text: DLT sender id for SMS OTP (TSTEXA). Server only',
+  server_fast2sms_message_id: 'Text: Fast2SMS DLT message id of the OTP template (240265). Server only',
   social_links: 'On/off: show "Follow us on" in the app',
   ads_disabled: 'On/off: ON = no ads for the matching users/versions',
   ads_cooling_period_minutes: 'Number: minutes between rewarded ads',
