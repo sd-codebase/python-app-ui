@@ -14,10 +14,11 @@ import { Activity } from './Activity';
 import { AiInsights } from './AiInsights';
 import { Dpp, Pyq, Settings, Support, Tests } from './Content';
 import { Payments } from './Payments';
+import { Switches } from './Switches';
 
 export interface AppInfo { key: string; name: string; render_app: string }
 
-const PAGES = [['all', 'All apps'], ['overview', 'Overview'], ['questions', 'Questions'], ['users', 'Users'], ['attempts', 'Attempts'], ['activity', 'Activity'], ['pyq', 'PYQ'], ['dpp', 'DPP'], ['tests', 'Tests'], ['support', 'Reports & support'], ['settings', 'App settings'], ['payments', 'Payments & credits'], ['ai', 'AI insights'], ['explorer', 'Data explorer']];
+const PAGES = [['all', 'All apps'], ['switches', 'Switches'], ['overview', 'Overview'], ['questions', 'Questions'], ['users', 'Users'], ['attempts', 'Attempts'], ['activity', 'Activity'], ['pyq', 'PYQ'], ['dpp', 'DPP'], ['tests', 'Tests'], ['support', 'Reports & support'], ['settings', 'App settings'], ['payments', 'Payments & credits'], ['ai', 'AI insights'], ['explorer', 'Data explorer']];
 
 const readUrl = () => {
   const p = new URLSearchParams(window.location.search);
@@ -72,6 +73,7 @@ export const Shell = () => {
         </Layout.Header>
         <Layout.Content style={{ padding: 24 }}>
           {where.page === 'all' && <AllApps open={(app) => go({ app, page: 'overview' })} />}
+          {where.page === 'switches' && <Switches />}
           {where.page === 'overview' && <Overview key={where.app} app={where.app} name={current?.name} showPhones={showPhones} openQuestions={() => go({ page: 'questions' })} />}
           {where.page === 'questions' && current && <Questions key={where.app} app={current} />}
           {where.page === 'users' && <Users key={where.app} app={where.app} showPhones={showPhones} />}
