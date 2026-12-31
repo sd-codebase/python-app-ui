@@ -19,6 +19,10 @@ export default defineConfig({
       '@routes': path.resolve(__dirname, './src/routes'),
     },
   },
+  build: {
+    // hub.html is the admin dashboard; index.html is the older admin app
+    rollupOptions: { input: { main: path.resolve(__dirname, 'index.html'), hub: path.resolve(__dirname, 'hub.html') } },
+  },
   server: {
     port: 3050,
     proxy: {
