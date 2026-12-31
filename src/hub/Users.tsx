@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from './api';
 import { columns, Failed, PAGE, Title, when } from './common';
 import { WalletPanel } from './Payments';
+import { ProPanel } from './ProPanel';
 
 type Row = Record<string, unknown> & { id: string };
 interface Profile { user: Row; attempts: Row[]; events: Row[]; devices: Row[]; reports: Row[]; tickets: Row[]; tests_generated: number; dpp_days: number }
@@ -45,6 +46,7 @@ export const Users = ({ app, showPhones }: { app: string; showPhones: boolean })
               ['Joined', when(p.user.created_at as string)], ['Tests generated', p.tests_generated], ['Daily practice days', p.dpp_days], ['Id', p.user.id],
             ].map(([label, value]) => ({ key: String(label), label: String(label), children: String(value ?? '-') }))} />
             <Tabs items={[
+              { key: 'pro', label: 'Pro', children: <ProPanel app={app} userId={p.user.id} /> },
               { key: 'a', label: `Attempts (${p.attempts.length})`, children: list(p.attempts, ['kind', 'name', 'status', 'score', ['max_score', 'Out of'], ['at', 'When']]) },
               { key: 'e', label: `Activity (${p.events.length})`, children: list(p.events, [['client_ts', 'When'], 'name', 'screen', ['app_version', 'Version'], 'platform']) },
               { key: 'd', label: `Devices (${p.devices.length})`, children: list(p.devices, ['device_id', 'info', 'first_seen', 'last_seen']) },
