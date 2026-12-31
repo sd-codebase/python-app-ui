@@ -15,10 +15,14 @@ import { AiInsights } from './AiInsights';
 import { Dpp, Pyq, Settings, Support, Tests } from './Content';
 import { Payments } from './Payments';
 import { Switches } from './Switches';
+import { PartnerSales, Partners, Seats } from './Partners';
+import { Plans } from './Plans';
 
 export interface AppInfo { key: string; name: string; render_app: string }
 
 const PAGES = [['all', 'All apps'], ['switches', 'Switches'], ['overview', 'Overview'], ['questions', 'Questions'], ['users', 'Users'], ['attempts', 'Attempts'], ['activity', 'Activity'], ['pyq', 'PYQ'], ['dpp', 'DPP'], ['tests', 'Tests'], ['support', 'Reports & support'], ['settings', 'App settings'], ['payments', 'Payments & credits'], ['ai', 'AI insights'], ['explorer', 'Data explorer']];
+// Pro and the partner program; Partners, seats and sales cover every app (partners portal database)
+const PRO_PAGES = [['partners', 'Partners'], ['seats', 'Premium seats'], ['partner-sales', 'Partner sales'], ['plans', 'Plans and prices']];
 
 const readUrl = () => {
   const p = new URLSearchParams(window.location.search);
@@ -53,6 +57,7 @@ export const Shell = () => {
           onClick={({ key }) => go({ page: key })}
           items={[
             ...PAGES.map(([key, label]) => ({ key, label })),
+            { type: 'group' as const, label: 'Pro and partners', children: PRO_PAGES.map(([key, label]) => ({ key, label })) },
             { type: 'group' as const, label: 'Make changes', children: [
               { key: 'reports', label: 'Question reports' },
               ...Object.entries(MANAGE_PAGES).map(([key, [label]]) => ({ key, label })),
@@ -88,6 +93,10 @@ export const Shell = () => {
           {where.page === 'ai' && <AiInsights key={where.app} app={where.app} showPhones={showPhones} />}
           {where.page === 'reports' && current && <Reports key={where.app} app={where.app} renderApp={current.render_app} />}
           {where.page in MANAGE_PAGES && current && <Manage key={where.app + where.page} app={where.app} appName={current.name} page={where.page as ManagePage} />}
+          {where.page === 'partners' && <Partners showPhones={showPhones} />}
+          {where.page === 'seats' && <Seats showPhones={showPhones} />}
+          {where.page === 'partner-sales' && <PartnerSales />}
+          {where.page === 'plans' && <Plans app={where.app} />}
           {where.page === 'explorer' && <Explorer key={where.app} app={where.app} showPhones={showPhones} />}
         </Layout.Content>
       </Layout>
