@@ -39,7 +39,7 @@ const Editor = ({ row }: { row: AppPlans }) => {
         ]} />
       <Form layout="vertical" style={{ marginTop: 16 }}>
         <Space wrap align="start" size={24}>
-          <Form.Item label="Early-bird end date" extra={until ? `Yearly plan sells at the code price (${money(plans.find((p) => p.id === 'y1')?.code)}) until ${day(until)}` : 'Empty = no early bird'}>
+          <Form.Item label="Early-bird end date" extra={until ? `Yearly plan sells at the code price (${money(plans.find((p) => p.id === 'y1')?.code)}) until 00:00 IST on ${day(until)}` : 'Empty = no early bird'}>
             <Input type="date" value={until.slice(0, 10)} onChange={(e) => setUntil(e.target.value)} style={{ width: 200 }} allowClear />
           </Form.Item>
           <Form.Item label="Trial in early bird (days)"><InputNumber min={0} max={365} value={early} onChange={(v) => setEarly(v ?? 0)} /></Form.Item>

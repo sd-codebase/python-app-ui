@@ -159,7 +159,8 @@ const NewBatch = ({ open, onClose }: { open: boolean; onClose: () => void }) => 
   );
 };
 
-const seatStatus = (s: string) => <Tag color={s === 'used' ? 'green' : s === 'unused' ? 'blue' : 'default'}>{s === 'used' ? 'Used' : s === 'unused' ? 'Unused' : 'Cancelled'}</Tag>;
+const SEAT_STATUS: Record<string, [string, string]> = { used: ['green', 'Used'], unused: ['blue', 'Unused'], pending: ['orange', 'Registering now'], cancelled: ['default', 'Cancelled'] };
+const seatStatus = (s: string) => <Tag color={(SEAT_STATUS[s] || ['default', s])[0]}>{(SEAT_STATUS[s] || ['default', s])[1]}</Tag>;
 
 export const Seats = ({ showPhones }: { showPhones: boolean }) => {
   const [creating, setCreating] = useState(false);
