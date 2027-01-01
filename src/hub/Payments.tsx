@@ -1,4 +1,5 @@
-/* Payments and credits for one app: totals, every purchase, every step of every payment, a student's wallet and ledger, and the packs. */
+/* Payments for one app: Pro orders (with refunds), credit totals, every purchase, every step of every payment, a student's wallet and ledger, and the packs.
+   Everything shows whether or not the payment switches are on. */
 import { useState } from 'react';
 import { Alert, Button, Card, Drawer, Form, Input, InputNumber, Popconfirm, Select, Space, Statistic, Switch, Table, Tabs, Tag, message } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -12,8 +13,10 @@ interface Pack { id: string; price: number; credits: { ios: number; android: num
 interface Wallet { balance: number | null; ledger: Row[]; purchases: Row[]; events: Row[] }
 
 const PROVIDERS: Record<string, string> = { google: 'Google Play', apple: 'App Store', phonepe: 'Web (PhonePe)', razorpay: 'Web (Razorpay)' };
-const STAGES = ['request_received', 'store_verified', 'recorded', 'repeat_request', 'granted', 'consumed', 'consume_failed', 'refused', 'error', 'order_created', 'status_checked', 'webhook_received', 'webhook_bad_signature', 'webhook_other_event', 'webhook_ignored'];
-const BAD = new Set(['refused', 'error', 'consume_failed', 'webhook_bad_signature', 'webhook_ignored']);
+const STAGES = ['request_received', 'store_verified', 'recorded', 'repeat_request', 'granted', 'consumed', 'consume_failed', 'refused', 'error', 'order_created', 'status_checked', 'webhook_received', 'webhook_bad_signature', 'webhook_other_event', 'webhook_ignored',
+  'sub_request_received', 'sub_store_verified', 'sub_granted', 'sub_refused', 'sub_voided', 'refund_requested', 'refund_failed', 'rtdn_test', 'rtdn_one_time', 'rtdn_rejected', 'void_no_match', 'void_unconfirmed', 'hourly_check', 'hourly_check_failed'];
+const BAD = new Set(['refused', 'error', 'consume_failed', 'webhook_bad_signature', 'webhook_ignored', 'sub_refused', 'rtdn_rejected', 'void_unconfirmed', 'hourly_check_failed', 'refund_failed']);
+const GOOD = new Set(['granted', 'sub_granted']);
 const money = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 const provider = (v: string) => PROVIDERS[v] || v;
 const who = (r: Row) => (r.user_name || '(no name)') + (r.whatsapp_number ? ` · ${r.whatsapp_number}` : '');
@@ -69,7 +72,7 @@ const EventsTable = ({ rows, withUser = false, pagination = { pageSize: 15 } as 
     { title: 'When', dataIndex: 'at', render: (v) => when(v) },
     ...(withUser ? [{ title: 'Student', dataIndex: 'user_name', render: (_: unknown, r: Row) => (r.user_id ? who(r) : '-') }] : []),
     { title: 'Where', dataIndex: 'provider', render: provider },
-    { title: 'Step', dataIndex: 'stage', render: (v: string) => <Tag color={BAD.has(v) ? 'red' : v === 'granted' ? 'green' : 'blue'}>{v.replace(/_/g, ' ')}</Tag> },
+    { title: 'Step', dataIndex: 'stage', render: (v: string) => <Tag color={BAD.has(v) ? 'red' : GOOD.has(v) ? 'green' : v === 'sub_voided' ? 'orange' : 'blue'}>{v.replace(/_/g, ' ')}</Tag> },
     { title: 'Pack', dataIndex: 'product_id', render: (v: string) => v || '-' }, { title: 'Reference', dataIndex: 'txn_id', render: (v: string) => v || '-' }, { title: 'Detail', dataIndex: 'detail', render: (v: string) => v || '-' }]} />
 );
 
@@ -205,13 +208,99 @@ const Packs = ({ app }: { app: string }) => {
   );
 };
 
+
+// ---- Pro (subscriptions) ------------------------------------------------------------------------------------------------
+interface ProTotals { count: number; rupees: number; refunded: number; refunded_rupees: number }
+interface ProSummary { last_30_days: Record<string, ProTotals>; all_time: Record<string, ProTotals>; pro_users_now: number; last_check: Row | null; last_notice: Row | null; refund_available: boolean; flags: Record<string, boolean> }
+const SOURCES: Record<string, string> = { play: 'Google Play', apple: 'App Store', web: 'Website (Razorpay)', trial: 'Free trial', admin: 'Added by admin', seat: 'Partner seat', code: 'Partner code' };
+const FOUND: Record<string, string> = { instant_notice: 'Instant notice from Google', hourly_voided_list: 'Hourly check (Google refund list)', hourly_order_scan: 'Hourly check (order status)', admin_refund: 'Refunded from this dashboard' };
+const source = (v: string) => SOURCES[v] || v;
+const hoursAgo = (t?: string) => (t ? (Date.now() - new Date(t).getTime()) / 3600000 : Infinity);
+
+const ProOverview = ({ app }: { app: string }) => {
+  const s = useQuery({ queryKey: ['pro-summary', app], queryFn: () => api<ProSummary>(`/apps/${app}/payments/pro-summary`) });
+  const d = s.data;
+  const sum = (t: Record<string, ProTotals>, k: keyof ProTotals) => ['play', 'apple', 'web'].reduce((n, p) => n + (t[p]?.[k] ?? 0), 0);
+  const stale = d && (!d.last_check || d.last_check.stage === 'hourly_check_failed' || hoursAgo(d.last_check.at) > 2);
+  return (
+    <Card title="Pro" style={{ marginBottom: 16 }}>
+      <Failed error={s.error as Error | null} />
+      {d && (
+        <>
+          <Space size={32} wrap>
+            <Statistic title="Pro users now" value={d.pro_users_now} />
+            <Statistic title="Pro sales, last 30 days" value={money(sum(d.last_30_days, 'rupees'))} suffix={<small> · {sum(d.last_30_days, 'count')}</small>} />
+            <Statistic title="Refunded, last 30 days" value={money(sum(d.last_30_days, 'refunded_rupees'))} suffix={<small> · {sum(d.last_30_days, 'refunded')}</small>} />
+            <Statistic title="Pro sales, all time" value={money(sum(d.all_time, 'rupees'))} suffix={<small> · {sum(d.all_time, 'count')}</small>} />
+            <span>Switches: {(['payments', 'subscriptions', 'subscriptions_ios'] as const).map((k) => <Tag key={k} color={d.flags[k] ? 'green' : 'default'}>{k.replace('_', ' ')} {d.flags[k] ? 'on' : 'off'}</Tag>)}</span>
+          </Space>
+          <div style={{ marginTop: 12 }}>
+            {['play', 'apple', 'web'].map((p) => <div key={p}>{source(p)}: {d.all_time[p] ? `${d.all_time[p].count} orders, ${money(d.all_time[p].rupees)} (refunded ${d.all_time[p].refunded}, ${money(d.all_time[p].refunded_rupees)})` : 'none'}</div>)}
+          </div>
+          <Alert style={{ marginTop: 12 }} type={stale ? 'error' : 'success'} showIcon
+            message={d.last_check ? `Last hourly refund check: ${when(d.last_check.at)} (${d.last_check.stage === 'hourly_check_failed' ? 'FAILED' : d.last_check.detail})` : 'The hourly refund check has not run for this app yet.'}
+            description={d.last_notice ? `Last message from Google: ${when(d.last_notice.at)} · ${String(d.last_notice.stage).replace(/_/g, ' ')}` : 'No message from Google yet.'} />
+        </>
+      )}
+    </Card>
+  );
+};
+
+const ProOrders = ({ app, showPhones, openUser }: { app: string; showPhones: boolean; openUser: (id: string) => void }) => {
+  const qc = useQueryClient();
+  const [page, setPage] = useState(1);
+  const [src, setSrc] = useState<string | undefined>('paid');
+  const [status, setStatus] = useState<string | undefined>();
+  const [reason, setReason] = useState('');
+  const sum = useQuery({ queryKey: ['pro-summary', app], queryFn: () => api<ProSummary>(`/apps/${app}/payments/pro-summary`) });
+  const filter = src === 'paid' ? '&paid_only=true' : src ? `&source=${src}` : '';
+  const q = useQuery({ queryKey: ['pro-orders', app, page, src, status, showPhones], queryFn: () => api<{ total: number; items: Row[] }>(`/apps/${app}/payments/pro-orders?page=${page}&size=${PAGE}&show_phones=${showPhones}${filter}${status ? `&status=${status}` : ''}`) });
+  const refund = useMutation({
+    mutationFn: (v: { txn_id: string; reason: string }) => api(`/apps/${app}/payments/pro-orders/refund`, v),
+    onSuccess: () => { message.success('Refunded. Pro from this order has ended.'); setReason(''); qc.invalidateQueries({ queryKey: ['pro-orders', app] }); qc.invalidateQueries({ queryKey: ['pro-summary', app] }); },
+    onError: (e: Error) => message.error(e.message),
+  });
+  const canRefund = !!sum.data?.refund_available;
+  return (
+    <>
+      <Failed error={q.error as Error | null} />
+      <Space style={{ marginBottom: 16 }} wrap>
+        <Select allowClear placeholder="All orders" style={{ width: 220 }} value={src} onChange={(v) => { setSrc(v); setPage(1); }}
+          options={[{ value: 'paid', label: 'Paid orders (Play, App Store, website)' }, ...Object.entries(SOURCES).map(([value, label]) => ({ value, label }))]} />
+        <Select allowClear placeholder="Any status" style={{ width: 160 }} value={status} onChange={(v) => { setStatus(v); setPage(1); }}
+          options={[{ value: 'active', label: 'Active' }, { value: 'voided', label: 'Refunded' }, { value: 'cancelled', label: 'Ended by admin' }, { value: 'pending', label: 'Not finished' }]} />
+      </Space>
+      <Table<Row> rowKey="id" size="small" loading={q.isFetching} dataSource={q.data?.items} scroll={{ x: true }} pagination={{ current: page, pageSize: PAGE, total: q.data?.total, showSizeChanger: false, onChange: setPage }} columns={[
+        { title: 'When', dataIndex: 'created_at', render: (v) => when(v) },
+        { title: 'Student', dataIndex: 'user_name', render: (_: unknown, r: Row) => <Button type="link" style={{ padding: 0 }} onClick={() => openUser(r.user_id)}>{who(r)}</Button> },
+        { title: 'Where', dataIndex: 'source', render: source }, { title: 'Plan', dataIndex: 'plan_id' },
+        { title: 'Paid', dataIndex: 'amount', render: (v: number) => (v ? money(v) : '-') },
+        { title: 'Order id', dataIndex: 'txn_id', render: (v: string) => v || '-' },
+        { title: 'Status', dataIndex: 'status', render: (v: string) => <Tag color={v === 'active' ? 'green' : v === 'voided' ? 'red' : 'default'}>{v === 'voided' ? 'Refunded' : v === 'cancelled' ? 'Ended by admin' : v}</Tag> },
+        { title: 'Refund', key: 'refund', render: (_: unknown, r: Row) => r.status === 'voided'
+          ? <span>{when(r.voided_at)}<br /><small>{FOUND[r.voided_found_by] || r.voided_found_by || r.voided_source || ''}</small></span>
+          : r.status === 'active' && r.source === 'apple' ? <small>Only the buyer can ask Apple (reportaproblem.apple.com)</small>
+          : r.status === 'active' && (r.source === 'play' || r.source === 'web') && canRefund
+            ? <Popconfirm title="Refund this order?" okText="Yes, refund" okButtonProps={{ danger: true, disabled: reason.trim().length < 3 }}
+                description={<div style={{ maxWidth: 320 }}>{who(r)} · {r.plan_id} · {money(r.amount || 0)}<br />{r.source === 'play' ? 'Google Play' : 'Razorpay'} returns the money and Pro from this order ends now. This cannot be undone.<br />
+                  <Input style={{ marginTop: 8 }} placeholder="Reason (required)" maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} /></div>}
+                onConfirm={() => refund.mutate({ txn_id: r.txn_id, reason: reason.trim() })}>
+                <Button danger size="small" loading={refund.isPending && refund.variables?.txn_id === r.txn_id}>Refund</Button>
+              </Popconfirm>
+            : '-' },
+      ]} />
+    </>
+  );
+};
+
 export const Payments = ({ app, showPhones }: { app: string; showPhones: boolean }) => {
   const [user, setUser] = useState<string | null>(null);
   return (
     <>
       <Title>Payments and credits</Title>
       <Tabs items={[
-        { key: 'o', label: 'Overview', children: <Overview app={app} /> },
+        { key: 'o', label: 'Overview', children: <><ProOverview app={app} /><Overview app={app} /></> },
+        { key: 'r', label: 'Pro orders', children: <ProOrders app={app} showPhones={showPhones} openUser={setUser} /> },
         { key: 'p', label: 'Purchases', children: <Purchases app={app} showPhones={showPhones} openUser={setUser} /> },
         { key: 'l', label: 'Payment log', children: <Log app={app} showPhones={showPhones} /> },
         { key: 'k', label: 'Packs, prices and gateways', children: <Packs app={app} /> },
