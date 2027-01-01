@@ -18,11 +18,13 @@ import { Switches } from './Switches';
 import { PartnerSales, Partners, Seats } from './Partners';
 import { Plans } from './Plans';
 
-export interface AppInfo { key: string; name: string; render_app: string }
+export interface AppInfo { key: string; name: string; render_app: string; school?: boolean }
 
 const PAGES = [['all', 'All apps'], ['switches', 'Switches'], ['overview', 'Overview'], ['questions', 'Questions'], ['users', 'Users'], ['attempts', 'Attempts'], ['activity', 'Activity'], ['pyq', 'PYQ'], ['dpp', 'DPP'], ['tests', 'Tests'], ['support', 'Reports & support'], ['settings', 'App settings'], ['payments', 'Payments & credits'], ['ai', 'AI insights'], ['explorer', 'Data explorer']];
 // Pro and the partner program; Partners, seats and sales cover every app (partners portal database)
 const PRO_PAGES = [['partners', 'Partners'], ['seats', 'Premium seats'], ['partner-sales', 'Partner sales'], ['plans', 'Plans and prices']];
+
+const SCHOOL_KEYS = ['std4', 'std7', 'std18'];
 
 const readUrl = () => {
   const p = new URLSearchParams(window.location.search);
@@ -32,7 +34,9 @@ const readUrl = () => {
 export const Shell = () => {
   const [where, setWhere] = useState(readUrl);
   const [showPhones, setShowPhones] = useState(false);
-  const { data: apps = [] } = useQuery({ queryKey: ['apps'], queryFn: () => api<AppInfo[]>('/apps') });
+  // The school apps (Std 4, Std 7, Std 1-8) appear only on Payments, for their Pro orders and refunds
+  const withSchool = where.page === 'payments';
+  const { data: apps = [] } = useQuery({ queryKey: ['apps', withSchool], queryFn: () => api<AppInfo[]>(`/apps${withSchool ? '?with_school=true' : ''}`) });
 
   useEffect(() => {
     const back = () => setWhere(readUrl());
@@ -42,6 +46,7 @@ export const Shell = () => {
 
   const go = (next: Partial<ReturnType<typeof readUrl>>) => {
     const value = { ...where, ...next };
+    if (value.page !== 'payments' && SCHOOL_KEYS.includes(value.app)) value.app = 'jeemain';
     window.history.pushState(null, '', `?app=${value.app}&page=${value.page}`);
     setWhere(value);
   };
@@ -89,7 +94,7 @@ export const Shell = () => {
           {where.page === 'tests' && <Tests key={where.app} app={where.app} showPhones={showPhones} />}
           {where.page === 'support' && <Support key={where.app} app={where.app} showPhones={showPhones} />}
           {where.page === 'settings' && <Settings key={where.app} app={where.app} showPhones={showPhones} />}
-          {where.page === 'payments' && <Payments key={where.app} app={where.app} showPhones={showPhones} />}
+          {where.page === 'payments' && <Payments key={where.app} app={where.app} showPhones={showPhones} proOnly={SCHOOL_KEYS.includes(where.app)} />}
           {where.page === 'ai' && <AiInsights key={where.app} app={where.app} showPhones={showPhones} />}
           {where.page === 'reports' && current && <Reports key={where.app} app={where.app} renderApp={current.render_app} />}
           {where.page in MANAGE_PAGES && current && <Manage key={where.app + where.page} app={where.app} appName={current.name} page={where.page as ManagePage} />}

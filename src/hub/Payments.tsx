@@ -246,7 +246,7 @@ const ProOverview = ({ app }: { app: string }) => {
   );
 };
 
-const ProOrders = ({ app, showPhones, openUser }: { app: string; showPhones: boolean; openUser: (id: string) => void }) => {
+const ProOrders = ({ app, showPhones, openUser }: { app: string; showPhones: boolean; openUser?: (id: string) => void }) => {
   const qc = useQueryClient();
   const [page, setPage] = useState(1);
   const [src, setSrc] = useState<string | undefined>('paid');
@@ -272,7 +272,7 @@ const ProOrders = ({ app, showPhones, openUser }: { app: string; showPhones: boo
       </Space>
       <Table<Row> rowKey="id" size="small" loading={q.isFetching} dataSource={q.data?.items} scroll={{ x: true }} pagination={{ current: page, pageSize: PAGE, total: q.data?.total, showSizeChanger: false, onChange: setPage }} columns={[
         { title: 'When', dataIndex: 'created_at', render: (v) => when(v) },
-        { title: 'Student', dataIndex: 'user_name', render: (_: unknown, r: Row) => <Button type="link" style={{ padding: 0 }} onClick={() => openUser(r.user_id)}>{who(r)}</Button> },
+        { title: 'Student', dataIndex: 'user_name', render: (_: unknown, r: Row) => openUser ? <Button type="link" style={{ padding: 0 }} onClick={() => openUser(r.user_id)}>{who(r)}</Button> : who(r) },
         { title: 'Where', dataIndex: 'source', render: source }, { title: 'Plan', dataIndex: 'plan_id' },
         { title: 'Paid', dataIndex: 'amount', render: (v: number) => (v ? money(v) : '-') },
         { title: 'Order id', dataIndex: 'txn_id', render: (v: string) => v || '-' },
@@ -293,12 +293,17 @@ const ProOrders = ({ app, showPhones, openUser }: { app: string; showPhones: boo
   );
 };
 
-export const Payments = ({ app, showPhones }: { app: string; showPhones: boolean }) => {
+/** proOnly: a school app, which has Pro orders and refunds but no credits. */
+export const Payments = ({ app, showPhones, proOnly = false }: { app: string; showPhones: boolean; proOnly?: boolean }) => {
   const [user, setUser] = useState<string | null>(null);
   return (
     <>
       <Title>Payments and credits</Title>
-      <Tabs items={[
+      {proOnly && <Alert type="info" showIcon style={{ marginBottom: 16 }} message="School app: Pro orders and refunds only. Credits, packs and gateways are not used here." />}
+      <Tabs items={proOnly ? [
+        { key: 'o', label: 'Overview', children: <ProOverview app={app} /> },
+        { key: 'r', label: 'Pro orders', children: <ProOrders app={app} showPhones={showPhones} /> },
+      ] : [
         { key: 'o', label: 'Overview', children: <><ProOverview app={app} /><Overview app={app} /></> },
         { key: 'r', label: 'Pro orders', children: <ProOrders app={app} showPhones={showPhones} openUser={setUser} /> },
         { key: 'p', label: 'Purchases', children: <Purchases app={app} showPhones={showPhones} openUser={setUser} /> },
